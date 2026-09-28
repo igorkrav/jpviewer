@@ -45,9 +45,27 @@ add_library(dicom STATIC
 )
 
 # -----------------------------------------------------------------------------
+# Custom Command to Embed Resource File via Linker
+# -----------------------------------------------------------------------------
+add_custom_command(
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
+    COMMAND ld -r -b binary "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.fs" -o "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.fs"
+    COMMENT "Embedding fragment shader into object file"
+    VERBATIM
+)
+add_custom_command(
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
+    COMMAND ld -r -b binary "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.fs" -o "${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.vs"
+    COMMENT "Embedding fragment shader into object file"
+    VERBATIM
+)
+
+# -----------------------------------------------------------------------------
 # Define Executable and Source Files
 # -----------------------------------------------------------------------------
-# Maps your input source files to the output binary target named 'rjp' (-o rjp)
+# Added "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o" to compile it straight into the rjp binary
 add_executable(rjp
 	readjpg/DICOMfile.cpp
 	readjpg/file_list.cpp
@@ -61,6 +79,8 @@ add_executable(rjp
 	readjpg/strconv.cpp
 	readjpg/Texture.cpp
 	readjpg/tomlx.cpp
+	"${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
+	"${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
 )
 
 # Tell the compiler where to find headers for this library
@@ -78,7 +98,7 @@ target_link_directories(rjp PRIVATE
 # -----------------------------------------------------------------------------
 target_link_libraries(rjp
     PRIVATE
-		libjpeg-turbo::turbojpeg
+        libjpeg-turbo::turbojpeg
         # Graphics
         OpenGL::GL
         GLEW::GLEW

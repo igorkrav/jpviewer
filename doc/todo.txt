@@ -1,0 +1,7 @@
+- Add shaders to project:
+ Windows - resources
+ Linux - use 'ld -r -b binary..' command
+- Implement Windowing in the shaders
+ Pass wc/ww into shader
+ Recalculate pixel value for 12/16 bit images and 
+ for 8bit images when wc/ww isn't max (127/256)

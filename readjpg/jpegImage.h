@@ -47,7 +47,6 @@ protected:
     int decode_jxl();
 
     int load_jpeg();
-    int load_jpeg2();
     void load_jxl();
     void load_dicom();
 

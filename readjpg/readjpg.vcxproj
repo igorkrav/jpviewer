@@ -150,6 +150,7 @@
     <ClInclude Include="DICOMfile.h" />
     <ClInclude Include="file_list.h" />
     <ClInclude Include="jpegImage.h" />
+    <ClInclude Include="resource.h" />
     <ClInclude Include="Screen.h" />
     <ClInclude Include="ScreenController.h" />
     <ClInclude Include="ScreenModel.h" />
@@ -161,6 +162,11 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
+    <None Include="shaders\render.fs" />
+    <None Include="shaders\render.vs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="readjpg.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

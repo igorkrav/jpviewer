@@ -5,7 +5,6 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-#include <turbojpeg.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -78,7 +77,7 @@ void jpegImage::detect_and_load()
     }
     else if (ext == L".jpg" || ext == L".jpeg")
     {
-        load_jpeg2();
+        load_jpeg();
     }
     else if (ext == L".dcm" || ext == L".img")
     {
@@ -119,45 +118,6 @@ int jpegImage::load_file()
 
 int jpegImage::load_jpeg()
 {
-    // DECODE JPEG USING TURBOJPEG
-    load_file();
-
-    if (jpegSize <= 0 || jpegBuf == nullptr) {
-        free(jpegBuf);
-        return 0;
-    }
-
-    tjhandle handle = tjInitDecompress();
-    if (handle == nullptr) {
-        free(jpegBuf);
-        return 0;
-    }
-
-    int res = 0;
-    // 0 - success
-    if (!tjDecompressHeader2(handle, jpegBuf, jpegSize, &width, &height, &subsamp)) {
-
-        // Use RGBA pixel format for standard OpenGL texture generation
-        imgBuf = (unsigned char*)malloc(width * height * 4);
-        if (!tjDecompress2(handle, jpegBuf, jpegSize, imgBuf, width, 0, height, TJPF_RGBA, 0)) {
-            res = 1;
-            channels = 4;
-        }
-        else {
-            delete [] imgBuf;
-            imgBuf = nullptr;
-            res = 0;
-        }
-    }
-    tjDestroy(handle);
-    free(jpegBuf);
- 
-    return res;
-}
-
-int jpegImage::load_jpeg2()
-{
-    //*
     load_file();
 
     if (jpegSize <= 0 || jpegBuf == nullptr) {
@@ -175,13 +135,14 @@ int jpegImage::load_jpeg2()
             channels = jp->getDepth();
 
             imgBuf = (unsigned char*)malloc(width * height * channels);
+            if (imgBuf) {
+                std::memcpy(imgBuf, buf, jp->getBufferSize());
+            }
 
-            std::unique_ptr<char[]> bufdest = std::make_unique<char[]>(jp->getBufferSize());
-            std::memcpy(imgBuf, buf, jp->getBufferSize());
             return 1;
         }
     }
-    //*/
+
     return 0;
 }
 

@@ -6,8 +6,11 @@
  */
 
 #include <GL/glew.h>
-#include "shader.h"
 #include <stdlib.h>
+#include <memory.h>
+#include "Common.h"
+
+#include "shader.h"
 
 const char* shader::vertexShaderSource = R"(
     #version 330 core
@@ -31,8 +34,58 @@ const char* shader::fragmentShaderSource = R"(
     }
 )";
 
+shader::shader(int vsResId, int fsResId)
+: shaderProgram(-1)
+{
+    load(vsResId, VXshader);
+    load(fsResId, FXshader);
+}
+
+bool shader::load(int resId, ShaderType shtype)
+{
+    bool res = false;
+    HMODULE hModule = GetModuleHandle(NULL);
+    HRSRC hRes = FindResource(hModule, MAKEINTRESOURCE(resId), L"SHADER");
+    if (!hRes)
+        return res;
+    DWORD dwSize = SizeofResource(hModule, hRes);
+    if (!dwSize)
+        return res;
+    HGLOBAL hGlob = LoadResource(hModule, hRes);
+    if (!hGlob)
+        return res;
+
+    const BYTE* pData = reinterpret_cast<const BYTE*>(::LockResource(hGlob));
+
+    GLchar* shaderText = new GLchar[dwSize + 1];
+
+    shaderText[dwSize] = 0;
+    memcpy(shaderText, pData, dwSize);
+
+    switch (shtype) {
+    case FXshader:
+        fShaderSrc = shaderText;
+        res = true;
+        break;
+    case VXshader:
+        vShaderSrc = shaderText;
+        res = true;
+        break;
+    default:
+        delete[] shaderText;
+        res = false;
+    }
+
+    UnlockResource(hGlob);
+    FreeResource(hRes);
+
+    return res;
+}
+
 shader::~shader()
 {
+    delete[] vShaderSrc;
+    delete[] fShaderSrc;
     if (shaderProgram != -1) {
         glDeleteProgram(shaderProgram);
     }
@@ -41,10 +94,12 @@ shader::~shader()
 bool shader::compileShader()
 {
     unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, vertex(), NULL); glCompileShader(vertexShader);
+    glShaderSource(vertexShader, 1, vertex(), NULL);
+    glCompileShader(vertexShader);
 
     unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, fragment(), NULL); glCompileShader(fragmentShader);
+    glShaderSource(fragmentShader, 1, fragment(), NULL);
+    glCompileShader(fragmentShader);
 
     shaderProgram = glCreateProgram();
 

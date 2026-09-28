@@ -12,6 +12,7 @@
 #include "Texture.h"
 #include "ScreenModel.h"
 #include "strconv.h"
+#include "resource.h"
 
 ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName)
     : width(width)
@@ -69,7 +70,7 @@ void ScreenView::initOpenGL()
 
 void ScreenView::setupShader()
 {
-    sh = std::make_unique<shader>();
+    sh = std::make_unique<shader>(IDR_SHADER_VS, IDR_SHADER_FS);
     sh->compileShader();
 }
 

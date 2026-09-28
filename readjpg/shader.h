@@ -9,18 +9,37 @@
 class shader
 {
 public:
+    enum ShaderType {
+        VXshader,
+        FXshader,
+    };
     shader() : shaderProgram(-1) {}
+    shader(int vsResId, int fsResId);
+
     virtual ~shader();
 
-    static const char** vertex() { return &vertexShaderSource; }
-    static const char** fragment() { return &fragmentShaderSource; }
+    const char** vertex() {
+        if (vShaderSrc)
+            return &vShaderSrc;
+        return &vertexShaderSource;
+    }
+    const char** fragment() {
+        if (fShaderSrc)
+            return &fShaderSrc;
+        return &fragmentShaderSource;
+    }
 
     bool compileShader();
     const unsigned int getShaderProgram() const { return shaderProgram; }
 
 protected:
+    bool load(int resId, ShaderType sh);
+
     static const char* vertexShaderSource;
     static const char* fragmentShaderSource;
+
+    const char* vShaderSrc = NULL;
+    const char* fShaderSrc = NULL;
     unsigned int shaderProgram;
 };
 

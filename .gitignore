@@ -29,6 +29,7 @@ ipch
 *.user
 *.sdf
 *.suo
+*.aps
 *.VC.db
 *.VC.VC.opendb
 
