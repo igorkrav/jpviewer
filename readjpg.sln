@@ -4,6 +4,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.14.37301.10
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "readjpg", "readjpg\readjpg.vcxproj", "{C899814A-C382-4D4E-A469-73A73571F828}"
+	ProjectSection(ProjectDependencies) = postProject
+		{67D2EF85-6C22-461A-98C0-43BD66FBEAE4} = {67D2EF85-6C22-461A-98C0-43BD66FBEAE4}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DICOM2", "DICOM2\DICOM2.vcxproj", "{67D2EF85-6C22-461A-98C0-43BD66FBEAE4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +20,10 @@ Global
 		{C899814A-C382-4D4E-A469-73A73571F828}.Debug|x64.Build.0 = Debug|x64
 		{C899814A-C382-4D4E-A469-73A73571F828}.Release|x64.ActiveCfg = Release|x64
 		{C899814A-C382-4D4E-A469-73A73571F828}.Release|x64.Build.0 = Release|x64
+		{67D2EF85-6C22-461A-98C0-43BD66FBEAE4}.Debug|x64.ActiveCfg = Debug|x64
+		{67D2EF85-6C22-461A-98C0-43BD66FBEAE4}.Debug|x64.Build.0 = Debug|x64
+		{67D2EF85-6C22-461A-98C0-43BD66FBEAE4}.Release|x64.ActiveCfg = Release|x64
+		{67D2EF85-6C22-461A-98C0-43BD66FBEAE4}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

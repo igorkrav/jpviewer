@@ -14,6 +14,7 @@
 #include <vector>
 #include <cstddef>
 #include <filesystem>
+#include "memory.h"
 
 #include <jxl/decode.h>
 #include <jxl/codestream_header.h>
@@ -23,6 +24,8 @@
 
 #include "jpegImage.h"
 #include "Texture.h"
+#include "DICOMfile.h"
+#include <ImageFile.h>
 
 jpegImage::jpegImage(const wchar_t* _filename, bool delay_load)
     : imgBuf(nullptr), width(0), height(0), subsamp(0) , filename(_filename)
@@ -49,7 +52,8 @@ const std::unique_ptr<Texture>& jpegImage::get_texture() const { return tx; }
 void jpegImage::load_texture()
 {
     if (tx == nullptr) {
-        tx = std::make_unique<Texture>(get_width(), get_height(), get_buffer());
+        tx = std::make_unique<Texture>(get_width(), get_height(), get_channels(), get_buffer());
+        tx->set_precision(precision);
         free_buffer();
     }
 }
@@ -74,7 +78,11 @@ void jpegImage::detect_and_load()
     }
     else if (ext == L".jpg" || ext == L".jpeg")
     {
-        load_jpeg();
+        load_jpeg2();
+    }
+    else if (ext == L".dcm" || ext == L".img")
+    {
+        load_dicom();
     }
     //std::cout << "Loaded image: " << std::filesystem::path(filename).string() << " (" << width << "x" << height << ")" << std::endl;
 }
@@ -120,15 +128,61 @@ int jpegImage::load_jpeg()
     }
 
     tjhandle handle = tjInitDecompress();
+    if (handle == nullptr) {
+        free(jpegBuf);
+        return 0;
+    }
 
-    tjDecompressHeader2(handle, jpegBuf, jpegSize, &width, &height, &subsamp);
+    int res = 0;
+    // 0 - success
+    if (!tjDecompressHeader2(handle, jpegBuf, jpegSize, &width, &height, &subsamp)) {
 
-    // Use RGBA pixel format for standard OpenGL texture generation
-    imgBuf = (unsigned char*)malloc(width * height * 4);
-    tjDecompress2(handle, jpegBuf, jpegSize, imgBuf, width, 0, height, TJPF_RGBA, 0);
-    tjDestroy(handle); free(jpegBuf);
+        // Use RGBA pixel format for standard OpenGL texture generation
+        imgBuf = (unsigned char*)malloc(width * height * 4);
+        if (!tjDecompress2(handle, jpegBuf, jpegSize, imgBuf, width, 0, height, TJPF_RGBA, 0)) {
+            res = 1;
+            channels = 4;
+        }
+        else {
+            delete [] imgBuf;
+            imgBuf = nullptr;
+            res = 0;
+        }
+    }
+    tjDestroy(handle);
+    free(jpegBuf);
+ 
+    return res;
+}
 
-    return 1;
+int jpegImage::load_jpeg2()
+{
+    //*
+    load_file();
+
+    if (jpegSize <= 0 || jpegBuf == nullptr) {
+        free(jpegBuf);
+        return 0;
+    }
+    {
+        std::unique_ptr<ImageFile> jp = std::make_unique<ImageFile>();
+        unsigned char* buf = jp->decompress_jpeg(
+            jpegBuf,
+            jpegSize);
+        if (buf != nullptr) {
+            width = jp->getWidth();
+            height = jp->getHeight();
+            channels = jp->getDepth();
+
+            imgBuf = (unsigned char*)malloc(width * height * channels);
+
+            std::unique_ptr<char[]> bufdest = std::make_unique<char[]>(jp->getBufferSize());
+            std::memcpy(imgBuf, buf, jp->getBufferSize());
+            return 1;
+        }
+    }
+    //*/
+    return 0;
 }
 
 const std::wstring jpegImage::get_filename_only() const
@@ -156,6 +210,25 @@ void jpegImage::load_jxl()
     }
 
     decode_jxl();
+}
+
+void jpegImage::load_dicom()
+{
+    std::unique_ptr<DICOMfile> dcm = std::make_unique< DICOMfile>(filename.c_str());
+
+    if (dcm->decode()) {
+        int size = dcm->getLength();
+        if (size > 0) {
+            imgBuf = new unsigned char[size];
+
+            memcpy(imgBuf, dcm->getBuffer(), dcm->getLength());
+            //std::wstring filename;
+            width = dcm->getWidth();
+            height = dcm->getHeight();
+            channels = dcm->getChannels();
+            precision = dcm->getComponentSize();
+        }
+    }
 }
 
 int jpegImage::decode_jxl()

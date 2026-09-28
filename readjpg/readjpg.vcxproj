@@ -102,15 +102,15 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>GLEW_STATIC;_CRT_SECURE_NO_WARNINGS;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo\src</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src;..\DICOM2</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Libs\glfw-3.4.bin.WIN64\lib-vc2022;C:\Libs\libjpeg-turbo\build\Debug\;C:\Libs\glew-2.3.1\lib\Debug\x64\</AdditionalLibraryDirectories>
-      <AdditionalDependencies>turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32sd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Libs\glfw-3.4.bin.WIN64\lib-vc2022;C:\Libs\libjpeg-turbo-12\build12dbg\Debug\;C:\Libs\glew-2.3.1\lib\Debug\x64\;$(SolutionDir)\DICOM2\$(PlatformTarget)\$(Configuration)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>DICOM2.lib;turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32sd.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -121,18 +121,19 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>GLEW_STATIC;_CRT_SECURE_NO_WARNINGS;_CONSOLE;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo\src</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src;..\DICOM2</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Libs\glfw-3.4.bin.WIN64\lib-vc2022;C:\Libs\libjpeg-turbo\build\Release\;C:\Libs\glew-2.3.1\lib\Release\x64\</AdditionalLibraryDirectories>
-      <AdditionalDependencies>turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32s.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\Libs\glfw-3.4.bin.WIN64\lib-vc2022;C:\Libs\libjpeg-turbo\build\Release\;C:\Libs\libjpeg-turbo-12\build12dbg\Release\;$(SolutionDir)\DICOM2\$(PlatformTarget)\$(Configuration)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>DICOM2.lib;turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32s.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="DICOMfile.cpp" />
     <ClCompile Include="file_list.cpp" />
     <ClCompile Include="jpegImage.cpp" />
     <ClCompile Include="readjpg.cpp" />
@@ -146,6 +147,7 @@
     <ClCompile Include="tomlx.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DICOMfile.h" />
     <ClInclude Include="file_list.h" />
     <ClInclude Include="jpegImage.h" />
     <ClInclude Include="Screen.h" />

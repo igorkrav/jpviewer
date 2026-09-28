@@ -48,6 +48,9 @@
     <ClCompile Include="ScreenController.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="DICOMfile.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="shader.h">
@@ -78,6 +81,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ScreenController.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DICOMfile.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

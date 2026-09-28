@@ -7,9 +7,11 @@
 
 #include "Texture.h"
 #include <GL/glew.h>
+#include <iostream>
 
-Texture::Texture(int width, int height, unsigned char* data)
+Texture::Texture(int width, int height, int channels, unsigned char* data)
     : width(width), height(height)
+    , channels(channels)
     , texture(-1)
 {
     update(width, height, data);
@@ -28,6 +30,38 @@ void Texture::update(int width, int height, unsigned char* data)
         glGenTextures(1, &texture);
     }
 
+    GLint internalFormat = GL_RGBA;
+    GLint dataType = GL_UNSIGNED_BYTE;
+    switch (precision)
+    {
+    case 8:
+        dataType = GL_UNSIGNED_BYTE;
+        break;
+    case 12:
+        dataType = GL_UNSIGNED_SHORT;
+        break;
+    case 16:
+        dataType = GL_UNSIGNED_SHORT;
+        break;
+    default:
+        std::cout << "Wrong color bits number: " << precision << "\n";
+        return;
+    }
+
+    switch (channels) {
+    case 1:
+        internalFormat = GL_LUMINANCE;
+        break;
+    case 3:
+        internalFormat = GL_RGB;
+        break;
+    case 4:
+        internalFormat = GL_RGBA;
+        break;
+    default:
+        std::cout << "Wrong color channels number: " << channels << "\n";
+        return;
+    }
     glBindTexture(GL_TEXTURE_2D, texture);
 
     // Texture wrapping and filtering parameters
@@ -40,7 +74,7 @@ void Texture::update(int width, int height, unsigned char* data)
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D,
         0, GL_RGBA, width, height,
-        0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+        0, internalFormat, dataType, data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
     // Set up smooth filtering parameters

@@ -32,9 +32,13 @@ public:
     int get_width() const { return width; }
     int get_height() const { return height; }
     int get_subsamp() const { return subsamp; }
+    int get_channels() const { return channels; }
     unsigned char* get_buffer() const { return imgBuf; }
     const std::wstring& get_filename() const { return filename; }
     const std::wstring get_filename_only() const;
+
+    int get_precision() { return precision; }
+    void set_precision(int v) { precision = v; }
 
     void free_buffer();
     void detect_and_load();
@@ -43,14 +47,16 @@ protected:
     int decode_jxl();
 
     int load_jpeg();
+    int load_jpeg2();
     void load_jxl();
+    void load_dicom();
 
     // read file into jpegBuf and set jpegSize
     int  load_file();
 
 protected:
     std::unique_ptr<Texture> tx;
-    std::vector<unsigned char> imageData;
+    //std::vector<unsigned char> imageData;
     unsigned char* imgBuf;
 
     long jpegSize;
@@ -59,6 +65,7 @@ protected:
     int width;
     int height;
     int subsamp;
-    int channels;
+    int channels;       // number of color channels (RGBA - 4)
+    int precision = 8;  // 8bit usualy if not stated otherwise
 };
 
