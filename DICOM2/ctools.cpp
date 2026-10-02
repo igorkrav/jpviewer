@@ -13,44 +13,6 @@
     #define strtok_s(str, delim, context) strtok_r(str, delim, context)
 #endif
 
-//LPWSTR MByteToUnicode(LPCSTR multiByteStr, LPWSTR unicodeStr, DWORD size)
-//{
-//    if (!unicodeStr || !multiByteStr)
-//        return nullptr;
-//
-//    // Get the required size of the buffer that receives the Unicode string. 
-//    DWORD minSize;
-//    minSize = MultiByteToWideChar (CP_ACP, 0, multiByteStr, -1, nullptr, 0);
-//
-//    if(size < minSize)
-//    {
-//        *unicodeStr= L'\0';
-//        return unicodeStr;
-//    } 
-//
-//    // Convert string from multi-byte to Unicode.
-//    MultiByteToWideChar (CP_ACP, 0, multiByteStr, -1, unicodeStr, minSize); 
-//    return unicodeStr;
-//}
-//
-//LPSTR UnicodeToMByte(LPCWSTR unicodeStr, LPSTR multiByteStr, DWORD size)
-//{
-//    if (!unicodeStr || !multiByteStr)
-//        return nullptr;
-//
-//    // Get the required size of the buffer that receives the multiByte string. 
-//    DWORD minSize;
-//    minSize = WideCharToMultiByte(CP_OEMCP,NULL,unicodeStr,-1,nullptr,0,nullptr,FALSE);
-//    if(size < minSize)
-//    {
-//        *multiByteStr = '\0';
-//        return multiByteStr;
-//    }
-//    // Convert string from Unicode to multi-byte.
-//    WideCharToMultiByte(CP_OEMCP,NULL,unicodeStr,-1,multiByteStr,size,nullptr,FALSE);
-//    return multiByteStr;
-//}
-
 void Tokenize( char* str, const char* splitstr, std::vector<std::string>& Tokens)
 {
     char* Pos = 0;
@@ -105,7 +67,7 @@ void Split( std::string& str, char delimiter, std::vector<std::string>& Tokens)
     Split( str, del, Tokens);
 }
 
-void Split( std::string& str1, std::string& delimiter, std::vector<std::string>& Tokens)
+void Split( const std::string& str1, const std::string& delimiter, std::vector<std::string>& Tokens)
 {
     std::size_t pos = 0;
     std::string token;
@@ -119,4 +81,46 @@ void Split( std::string& str1, std::string& delimiter, std::vector<std::string>&
     }
     if (str.length() > 0)
         Tokens.push_back( str );
+}
+
+bool iequalsW(const std::wstring& str1, const std::wstring& str2)
+{
+    if (str1.length() != str2.length()) {
+        return false;
+    }
+    return std::equal(str1.begin(), str1.end(), str2.begin(),
+        [](wchar_t c1, wchar_t c2) {
+            return std::tolower(c1) == std::tolower(c2);
+        });
+}
+
+bool iequalsW(const std::wstring& str1, const wchar_t* str2)
+{
+    return iequalsW(str1, std::wstring(str2));
+}
+
+bool iequalsW(const wchar_t* str1, const wchar_t* str2)
+{
+    return iequalsW(std::wstring(str1), std::wstring(str2));
+}
+
+bool iequals(const std::string& str1, const std::string& str2)
+{
+    if (str1.length() != str2.length()) {
+        return false;
+    }
+    return std::equal(str1.begin(), str1.end(), str2.begin(),
+        [](wchar_t c1, wchar_t c2) {
+            return std::tolower(c1) == std::tolower(c2);
+        });
+}
+
+bool iequals(const std::string& str1, const char* str2)
+{
+    return iequals(str1, std::string(str2));
+}
+
+bool iequals(const char* str1, const char* str2)
+{
+    return iequals(std::string(str1), std::string(str2));
 }

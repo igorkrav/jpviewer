@@ -10,8 +10,9 @@
     #define strcasecmp _stricmp
     #include <Windows.h>         // MFC core and standard components
 
-#else
-    #include <strings.h>
+#elif defined(__GNUC__)
+
+#include <strings.h>
 
 typedef unsigned long       DWORD;
 typedef int                 BOOL;

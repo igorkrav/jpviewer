@@ -6,6 +6,7 @@
  */
 
 #pragma once
+#include <string>
 class shader
 {
 public:
@@ -15,22 +16,29 @@ public:
     };
     shader() : shaderProgram(-1) {}
     shader(int vsResId, int fsResId);
+    shader(const char* vshader,
+           const char* fshader);
 
     virtual ~shader();
 
-    const char** vertex() {
-        if (vShaderSrc)
-            return &vShaderSrc;
-        return &vertexShaderSource;
+    const char* vertex() {
+        if (!vShaderSrc.empty()) {
+            return vShaderSrc.data();
+        }
+        return vertexShaderSource;
     }
-    const char** fragment() {
-        if (fShaderSrc)
-            return &fShaderSrc;
-        return &fragmentShaderSource;
+    const char* fragment() {
+        if (!fShaderSrc.empty())
+            return fShaderSrc.data();
+        return fragmentShaderSource;
     }
 
     bool compileShader();
     const unsigned int getShaderProgram() const { return shaderProgram; }
+
+    // parameters
+    void SetValuef(const char* name, GLfloat val);
+
 
 protected:
     bool load(int resId, ShaderType sh);
@@ -38,8 +46,8 @@ protected:
     static const char* vertexShaderSource;
     static const char* fragmentShaderSource;
 
-    const char* vShaderSrc = NULL;
-    const char* fShaderSrc = NULL;
+    std::string vShaderSrc;
+    std::string fShaderSrc;
     unsigned int shaderProgram;
 };
 

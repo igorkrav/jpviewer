@@ -13,7 +13,8 @@
 #include <vector>
 #include <cstddef>
 #include <filesystem>
-#include "memory.h"
+#include <memory.h>
+#include <memory>
 
 #include <jxl/decode.h>
 #include <jxl/codestream_header.h>
@@ -51,8 +52,13 @@ const std::unique_ptr<Texture>& jpegImage::get_texture() const { return tx; }
 void jpegImage::load_texture()
 {
     if (tx == nullptr) {
-        tx = std::make_unique<Texture>(get_width(), get_height(), get_channels(), get_buffer());
-        tx->set_precision(precision);
+        tx = std::make_unique<Texture>(
+            get_width(),
+            get_height(),
+            get_channels(),
+            get_buffer()
+            ,precision);
+        //tx->set_precision(precision);
         free_buffer();
     }
 }
@@ -132,11 +138,15 @@ int jpegImage::load_jpeg()
         if (buf != nullptr) {
             width = jp->getWidth();
             height = jp->getHeight();
-            channels = jp->getDepth();
+            channels = jp->getChannels();
+            set_precision(jp->getPrecision());
+            depth = jp->getDepth();
+            ww = jp->getWWidth();
+            wc = jp->getWCenter();
 
-            imgBuf = (unsigned char*)malloc(width * height * channels);
+            imgBuf = (unsigned char*)malloc(width * height * depth);
             if (imgBuf) {
-                std::memcpy(imgBuf, buf, jp->getBufferSize());
+                memcpy(imgBuf, buf, jp->getBufferSize());
             }
 
             return 1;
@@ -175,7 +185,7 @@ void jpegImage::load_jxl()
 
 void jpegImage::load_dicom()
 {
-    std::unique_ptr<DICOMfile> dcm = std::make_unique< DICOMfile>(filename.c_str());
+    std::unique_ptr<DICOMfile> dcm = std::make_unique<DICOMfile>(filename.c_str());
 
     if (dcm->decode()) {
         int size = dcm->getLength();
@@ -184,10 +194,13 @@ void jpegImage::load_dicom()
 
             memcpy(imgBuf, dcm->getBuffer(), dcm->getLength());
             //std::wstring filename;
-            width = dcm->getWidth();
-            height = dcm->getHeight();
-            channels = dcm->getChannels();
-            precision = dcm->getComponentSize();
+            width       = dcm->getWidth();
+            height      = dcm->getHeight();
+            channels    = dcm->getChannels();
+            isInverted  = dcm->isBWinverted();
+            ww          = dcm->getWindowW();
+            wc          = dcm->getWindowC();
+            set_precision( dcm->getComponentSize() );
         }
     }
 }

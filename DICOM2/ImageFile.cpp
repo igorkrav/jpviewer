@@ -25,16 +25,21 @@ unsigned char* ImageFile::decompress_jpeg(
     width     = tj3Get(handle, TJPARAM::TJPARAM_JPEGWIDTH);
     height    = tj3Get(handle, TJPARAM::TJPARAM_JPEGHEIGHT);
     precision = tj3Get(handle, TJPARAM_PRECISION); // Returns 8 or 12
-    TJCS clr_space = (TJCS) tj3Get(handle, TJPARAM_COLORSPACE);
+    const TJCS clr_space = (TJCS) tj3Get(handle, TJPARAM_COLORSPACE);
     TJPF format = TJPF_RGBA;
 
     if (clr_space == TJCS_GRAY) {
         // one component image - grayscale
-        depth = 1;
+        if (precision > 8)
+            depth = 2;
+        else
+            depth = 1;
         format = TJPF_GRAY;
+        channels = 1;
     }
     else {
         // 4 components - RGBA
+        channels = 4;
         depth = 4;
     }
 
@@ -56,7 +61,7 @@ unsigned char* ImageFile::decompress_jpeg(
         break;
     case 12: {
         // 12-bit flow: Requires a 16-bit destination array (short)
-        buf_size = width * height * depth * sizeof(short);
+        buf_size = width * height * depth;
         dstBuf = new unsigned char[buf_size]; // RGB
 
         int res = tj3Decompress12(handle, jpegBuf, jpegSize,
@@ -65,13 +70,33 @@ unsigned char* ImageFile::decompress_jpeg(
         break;
     case 16:
         // 16-bit flow: Requires a 16-bit destination array (short)
-        buf_size = width * height * depth * sizeof(short);
+        buf_size = width * height * depth;
         dstBuf = new unsigned char[buf_size]; // RGB
 
         res = tj3Decompress16(handle, jpegBuf, jpegSize,
-            reinterpret_cast<unsigned short*>(dstBuf), 0, TJPF_RGBA);
+            reinterpret_cast<unsigned short*>(dstBuf), 0, format);
 
         break;
+    }
+    max = 0;
+    min = 0xffff;
+    int imax = 0, imin = 0;
+    if (precision > 8) {
+        unsigned short* b = reinterpret_cast<unsigned short*>(dstBuf);
+        for (int i = 0; i < buf_size / 2; ++i) {
+            if (b[i] == 0xcdcd) {
+                int b = 0;
+            }
+            if (max < b[i]) {
+                (max = b[i]);
+                imax = i;
+            }
+            if (min > b[i]) {
+                (min = b[i]);
+                imin = i;
+            }
+        }
+        int a = 0;
     }
 
     // 3. Clean up

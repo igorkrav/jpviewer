@@ -17,6 +17,10 @@ Release/*
 *.tmp
 doc.local
 
+## Misc
+*.new
+*.old
+
 ## Visual Studio artifacts
 .vs
 ipch

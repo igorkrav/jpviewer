@@ -49,15 +49,17 @@ add_library(dicom STATIC
 # -----------------------------------------------------------------------------
 add_custom_command(
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
-    COMMAND ld -r -b binary "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.fs" -o "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
-    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.fs"
+    COMMAND ld -r -b binary "render.fs" -o "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/readjpg/shaders"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/readjpg/shaders/render.fs"
     COMMENT "Embedding fragment shader into object file"
     VERBATIM
 )
 add_custom_command(
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
-    COMMAND ld -r -b binary "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.fs" -o "${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
-    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shaders/render.vs"
+    COMMAND ld -r -b binary "render.vs" -o "${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/readjpg/shaders"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/readjpg/shaders/render.vs"
     COMMENT "Embedding fragment shader into object file"
     VERBATIM
 )
@@ -86,9 +88,16 @@ add_executable(rjp
 # Tell the compiler where to find headers for this library
 target_include_directories(dicom PUBLIC DICOM2)
 target_include_directories(dicom BEFORE PRIVATE "/opt/libjpeg-turbo/include")
+target_link_libraries(dicom PUBLIC libjpeg-turbo::turbojpeg)
+
 target_include_directories(rjp BEFORE PRIVATE "/opt/libjpeg-turbo/include")
 
 target_link_directories(rjp PRIVATE 
+    "/opt/libjpeg-turbo/lib64"
+    "/opt/libjpeg-turbo/lib"
+)
+
+target_link_directories(dicom PRIVATE 
     "/opt/libjpeg-turbo/lib64"
     "/opt/libjpeg-turbo/lib"
 )

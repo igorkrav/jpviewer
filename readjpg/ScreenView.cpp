@@ -12,7 +12,18 @@
 #include "Texture.h"
 #include "ScreenModel.h"
 #include "strconv.h"
+
+// Linked shaders for linux
+#ifdef _MSC_VER
 #include "resource.h"
+#elif defined(__GNUC__)
+
+extern const char _binary_render_fs_start[];
+extern const char _binary_render_fs_end[];
+extern const char _binary_render_vs_start[];
+extern const char _binary_render_vs_end[];
+
+#endif
 
 ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName)
     : width(width)
@@ -68,9 +79,28 @@ void ScreenView::initOpenGL()
     is_init = true;
 }
 
+std::string makestr(const char* s, const char* e) {
+    if (!s) return std::string();
+    if (!e) return std::string();
+    if (s>=e) return std::string();
+    int len = static_cast<int>( e - s) ;
+    return std::string(s, len);
+}
 void ScreenView::setupShader()
 {
+#ifdef _MSC_VER
     sh = std::make_unique<shader>(IDR_SHADER_VS, IDR_SHADER_FS);
+#elif defined(__GNUC__)
+    if ( _binary_render_fs_start && _binary_render_fs_end) {
+        std::string fs = makestr(_binary_render_fs_start, _binary_render_fs_end);
+        std::string vs = makestr(_binary_render_vs_start, _binary_render_vs_end);
+        sh = std::make_unique<shader>(vs.c_str(), fs.c_str());
+    }
+    else {
+        sh = std::make_unique<shader>();
+    }
+#endif // _MSC_VER
+
     sh->compileShader();
 }
 
@@ -175,7 +205,26 @@ void ScreenView::renderFrame(const ScreenModel& model)
     if (isValid() && jpeg->is_texture())
     {
         glUseProgram(sh->getShaderProgram());
+        float ww, wc, mpix;
+        sh->SetValuef("ww", ww=jpeg->GetWW());
+        sh->SetValuef("wc", wc=jpeg->GetWC());
+        sh->SetValuef("inverted", jpeg->isBWinverted());
+        sh->SetValuef("max_pixel", mpix = jpeg->getmaxPixValue());
+
         glBindTexture(GL_TEXTURE_2D, jpeg->get_texture()->get_texture());
+
+        GLint* swmask = NULL;
+        if (jpeg->get_texture()->is_grayscale()) {
+            // convert red channel to all-the-same(gray) for the shader
+            GLint swizzleMask[] = { GL_RED, GL_RED, GL_RED, GL_ONE };
+            swmask = swizzleMask;
+        }
+        else {
+            GLint swizzleMask[] = { GL_RED, GL_GREEN, GL_BLUE, GL_ALPHA };
+            swmask = swizzleMask;
+        }
+        glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swmask);
+
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glUseProgram(0);

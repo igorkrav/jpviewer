@@ -1,13 +1,15 @@
 #include "Common.h"
 #include <string>
 #include <cstring>
+#include <cassert>
+
 #include "Parser.h"
 #include "ImageFile.h"
 #include "ImageData.h"
 #include "DICTION.H"
 #include "Tree.h"
 #include "DcmDict.h"
-#include <cassert>
+#include "ctools.h"
 
 #include "ImageFile.h"
 
@@ -26,6 +28,11 @@ ImageData::ImageData(DicomTree* tree, int imageCount)
     , height(0)
     , wwidth(256)
     , wcenter(127)
+    , padding_value(0)
+    , value_smallest(0)
+    , value_largest(256)
+    , isInverted(false)
+    , isUsePalette(false)
 {
     if (imageCount > 0) {
         frames.resize(imageCount);
@@ -176,6 +183,25 @@ CompressionType ImageData::getComprType()
     return CompressionType::Raw;
 }
 
+void ImageData::setPhotom_intr(const char* v)
+{
+    photom_intr = v;
+    // check Photometric Interpretation here
+    if (iequals(photom_intr, PHOTO_INTR_MONOCHROME1)) {
+        isInverted = true;
+        return;
+    }
+    if (iequals(photom_intr, PHOTO_INTR_PALETTE_COLOR)) {
+        isUsePalette = true;
+        return;
+    }
+}
+
+void ImageData::setPlanar_confg(uint32_t v)
+{
+    planar_confg = v;
+}
+
 std::shared_ptr<ImageFrame> ImageData::CreateJpeg(DicomTree* image, int idx)
 {
     if (image) {
@@ -184,6 +210,8 @@ std::shared_ptr<ImageFrame> ImageData::CreateJpeg(DicomTree* image, int idx)
             image->data().tagbuffer(),
             image->data().length());
         if (buf != nullptr) {
+            ProcessPPV(buf, jp->getBufferSize());
+
             std::unique_ptr<char[]> bufdest = std::make_unique<char[]>(jp->getBufferSize());
             std::memcpy(bufdest.get(), buf, jp->getBufferSize());
 
@@ -212,6 +240,7 @@ std::shared_ptr<ImageFrame> ImageData::CreateRaw(DicomTree* image, int idx)
         if (image->data().isBuffer()) {
             // create ImageFrame here
             std::unique_ptr<char[]> buf = std::make_unique<char[]>(image->data().length());
+            ProcessPPV(image->data().tagbuffer(), image->data().length());
             std::memcpy(buf.get(), image->data().tagbuffer(), image->data().length());
             frames[idx] = std::make_shared<ImageFrame>(
                 std::move(buf),
@@ -228,4 +257,17 @@ std::shared_ptr<ImageFrame> ImageData::CreateRaw(DicomTree* image, int idx)
         }
     }
     return std::shared_ptr<ImageFrame>();
+}
+
+void ImageData::ProcessPPV(unsigned char* _buf, int len)
+{
+    if (padding_value != 0 && bits_stored > 8 && samples_per_pixel == 1) {
+        unsigned short* buf = reinterpret_cast<unsigned short*> (_buf);
+
+        for (size_t i = 0; i < len/2; ++i) {
+            if (buf[i] == padding_value) {
+                buf[i] = 0;
+            }
+        }
+    }
 }

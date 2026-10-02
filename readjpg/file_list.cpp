@@ -10,6 +10,7 @@
 #include <iostream>
 #include <cstring>
 #include <algorithm>
+#include "ctools.h"
 
 #if __has_include(<filesystem>)
     #include <filesystem>
@@ -20,27 +21,6 @@
 #else
     #error "Missing the <filesystem> header."
 #endif
-
-static bool caseInsensitiveCompare(const std::wstring& str1, const std::wstring& str2)
-{
-    if (str1.length() != str2.length()) {
-        return false;
-    }
-    return std::equal(str1.begin(), str1.end(), str2.begin(),
-        [](wchar_t c1, wchar_t c2) {
-            return std::tolower(c1) == std::tolower(c2);
-        });
-}
-
-static bool caseInsensitiveCompare(const std::wstring& str1, const wchar_t* str2)
-{
-    return caseInsensitiveCompare(str1, std::wstring(str2));
-}
-
-static bool caseInsensitiveCompare(const wchar_t* str1, const wchar_t* str2)
-{
-    return caseInsensitiveCompare(std::wstring(str1), std::wstring(str2));
-}
 
 bool file_list::load_from_directory(const wchar_t* directory)
 {
@@ -75,11 +55,11 @@ bool file_list::load_from_directory(const wchar_t* directory)
         if (entry.is_regular_file()) {
             std::wstring ext = entry.path().extension().wstring();
             if (
-                caseInsensitiveCompare(ext, L".dcm") ||
-                caseInsensitiveCompare(ext, L".img") ||
-                caseInsensitiveCompare(ext, L".jxl") ||
-                caseInsensitiveCompare(ext, L".jpg") ||
-                caseInsensitiveCompare(ext, L".jpeg")
+                iequalsW(ext, L".dcm") ||
+                iequalsW(ext, L".img") ||
+                iequalsW(ext, L".jxl") ||
+                iequalsW(ext, L".jpg") ||
+                iequalsW(ext, L".jpeg")
                 )
             {
                 try {

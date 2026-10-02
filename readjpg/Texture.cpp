@@ -9,10 +9,14 @@
 #include <GL/glew.h>
 #include <iostream>
 
-Texture::Texture(int width, int height, int channels, unsigned char* data)
+Texture::Texture(int width, int height, int channels, unsigned char* data, int precision)
     : width(width), height(height)
     , channels(channels)
     , texture(-1)
+    , precision(precision)
+, format(GL_RGBA)
+, internalFormat(GL_RGBA)
+, dataType(GL_UNSIGNED_BYTE)
 {
     update(width, height, data);
 }
@@ -30,14 +34,22 @@ void Texture::update(int width, int height, unsigned char* data)
         glGenTextures(1, &texture);
     }
 
-    GLint internalFormat = GL_RGBA;
-    GLint dataType = GL_UNSIGNED_BYTE;
+    format = GL_RGBA;
+    internalFormat = GL_RGBA;
+    dataType = GL_UNSIGNED_BYTE;
     switch (precision)
     {
     case 8:
         dataType = GL_UNSIGNED_BYTE;
         break;
     case 12:
+        /*
+        - GL_R16 or GL_R16F, the texture() function will return
+            a floating-point value in the 0.0 to 1.0 range
+        - GL_R16UI (Unsigned Integer internal format),
+            the texture() function will return the exact, raw integer value
+            in the 0 to 65535 range.
+        */
         dataType = GL_UNSIGNED_SHORT;
         break;
     case 16:
@@ -50,12 +62,15 @@ void Texture::update(int width, int height, unsigned char* data)
 
     switch (channels) {
     case 1:
-        internalFormat = GL_LUMINANCE;
+        format = GL_RED;
+        internalFormat = (precision==8) ? GL_RED : GL_R16;
         break;
     case 3:
-        internalFormat = GL_RGB;
+        format = GL_RGB;
+        internalFormat = GL_RGBA;
         break;
     case 4:
+        format = GL_RGBA;
         internalFormat = GL_RGBA;
         break;
     default:
@@ -71,10 +86,19 @@ void Texture::update(int width, int height, unsigned char* data)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     // Upload the raw RGB TurboJPEG buffer to GPU memory
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    // for 16bit
+    if (precision>8)
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    else
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
     glTexImage2D(GL_TEXTURE_2D,
-        0, GL_RGBA, width, height,
-        0, internalFormat, dataType, data);
+        0, internalFormat, width, height,
+        0, format, dataType, data);
+
+    auto er = glGetError();
+
     glGenerateMipmap(GL_TEXTURE_2D);
 
     // Set up smooth filtering parameters

@@ -9,13 +9,15 @@
 class Texture
 {
 public:
-    Texture(int width, int height, int channels, unsigned char* data);
+    Texture(int width, int height, int channels, unsigned char* data, int precision );
     virtual ~Texture();
 
     void set_precision(int v) { precision = v; }
 
     void update(int width, int height, unsigned char* data);
     bool is_valid() const { return texture != -1; }
+    bool is_grayscale() const { return 1==channels; }
+
     unsigned int get_texture() const { return texture; }
 
 protected:
@@ -24,5 +26,8 @@ protected:
     int height;
     int channels;
     int precision = 8;  // 8bit usualy if not stated otherwise
+    int format;
+    int internalFormat;
+    int dataType;
 };
 

@@ -41,6 +41,18 @@
 #define D_DERIVATION_CODE                           "121401"
 #define D_DERIVATION                                "Derivation"
 
+// Photometric Interpretation definitions
+constexpr char* PHOTO_INTR_MONOCHROME1     = "MONOCHROME1";
+constexpr char* PHOTO_INTR_MONOCHROME2     = "MONOCHROME2";
+constexpr char* PHOTO_INTR_YBR_RCT         = "YBR_RCT";
+constexpr char* PHOTO_INTR_YBR_ICT         = "YBR_ICT";
+constexpr char* PHOTO_INTR_YBR_PARTIAL_420 = "YBR_PARTIAL_420";
+constexpr char* PHOTO_INTR_YBR_FULL_422    = "YBR_FULL_422";
+constexpr char* PHOTO_INTR_PALETTE_COLOR   = "PALETTE COLOR";
+constexpr char* PHOTO_INTR_RGB             = "RGB";
+// 
+//constexpr char* PHOTO_INTR_ = "";
+
 class DcmDict
 {
 public:

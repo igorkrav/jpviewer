@@ -557,17 +557,42 @@ void KParser::GetValue()
         if (m_pStream->getString(m_strValue, m_elementLength ))
         {
             m_tagType = KDicomTag::tag_str;
-
-            try {
-                size_t idx = 0;
-                double value = std::stod(m_strValue, &idx);
-                m_tagType = KDicomTag::tag_dblv;
+            // try int
+            const int pos = (int)( m_strValue.find('.'));
+            if (pos >= 0)
+            {
+                try {
+                    size_t idx = 0;
+                    const double value = std::stod(m_strValue, &idx);
+                    m_tagType = KDicomTag::tag_dblv;
+                    m_dblValue = value;
+                }
+                catch (const std::invalid_argument&) {
+                    m_dblValue = KDicomTag::DblNoval();
+                }
+                catch (const std::out_of_range&) {
+                    m_dblValue = KDicomTag::DblNoval();
+                }
             }
-            catch (const std::invalid_argument&) {
-                m_dblValue = KDicomTag::DblNoval();
-            }
-            catch (const std::out_of_range&) {
-                m_dblValue = KDicomTag::DblNoval();
+            else {
+                try {
+                    size_t idx = 0;
+                    int value = std::stoi(m_strValue, &idx);
+                    if (value < 0) {
+                        m_tagType = KDicomTag::tag_intv;
+                        m_intValue = value;
+                    }
+                    else
+                    {
+                        m_tagType = KDicomTag::tag_intv;
+                        m_intValue = value;
+                        m_uintValue = value;
+                    }
+                }
+                catch (const std::invalid_argument&) {
+                }
+                catch (const std::out_of_range&) {
+                }
             }
         }
         break;
@@ -670,8 +695,22 @@ void KParser::FillInfo()
         m_image->setHigh_bit(GetTagValueUI(TAG_HIGH_BIT));
         m_image->setWidth ( GetTagValueUI(TAG_COLUMNS));
         m_image->setHeight ( GetTagValueUI(TAG_ROWS));
-        m_image->setWWidth( GetTagValueUI(TAG_WINDOW_WIDTH, DcmDict::DefWindowWidth));
-        m_image->setWCenter( GetTagValueUI(TAG_WINDOW_CENTER, DcmDict::DefWindowCenter));
+        // set default values according bits per color
+        int defWW = DcmDict::DefWindowWidth;
+        int defWC = DcmDict::DefWindowCenter;
+        if (m_image->getBits_stored() > 8) {
+            defWW = (1 << m_image->getBits_stored()) - 1;
+            defWC = defWW/2;
+        }
+        m_image->setWWidth( GetTagValueI(TAG_WINDOW_WIDTH,   defWW));
+        m_image->setWCenter( GetTagValueI(TAG_WINDOW_CENTER, defWC));
+        m_image->setPaddingValue( GetTagValueI(TAG_PIXEL_PADDING_VALUE, 0));
+        m_image->setSmallestVal( GetTagValueUI(TAG_SMALLEST_IMAGE_PIXEL_VALUE, 0));
+        uint32_t largest = 256;
+        if (m_image->getBits_stored() > 0) {
+            largest = (1 << m_image->getBits_stored())-1;
+        }
+        m_image->setLargestVal( GetTagValueUI(TAG_LARGEST_IMAGE_PIXEL_VALUE, largest));
     }
 
     if (strcasecmp(Modality.c_str(), "CT") == 0)
@@ -932,6 +971,14 @@ const char* KParser::GetTagValue(DWORD tag)
     return "";
 }
 
+int KParser::GetTagValueI(DWORD tag, DWORD defVal)
+{
+    DicomTree* tp = FindTag(tag);
+    if (!tp)
+        return defVal;
+    return tp->data().tagvali();
+}
+
 DWORD KParser::GetTagValueUI(DWORD tag, DWORD defVal)
 {
     DicomTree* tp = FindTag(tag);
@@ -958,3 +1005,33 @@ std::shared_ptr<ImageFrame> KParser::frame(int idx)
     }
     return nullptr;
 }
+
+// exposed DICOM image parameters
+int KParser::GetWindowC() const noexcept
+{
+    if (m_image == nullptr) return DcmDict::DefWindowCenter;
+
+    return m_image->getWCenter();
+}
+
+int KParser::GetWindowW() const noexcept
+{
+    if (m_image == nullptr) return DcmDict::DefWindowWidth;
+
+    return m_image->getWWidth();
+}
+
+uint32_t KParser::GetPaddingValue() const noexcept
+{
+    if (m_image == nullptr) return 0;
+
+    return m_image->GetPaddingValue();
+}
+
+int KParser::isBWinverted() const noexcept
+{
+    if (m_image == nullptr) return false;
+
+    return m_image->isBWinverted();
+}
+

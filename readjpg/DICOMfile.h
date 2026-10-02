@@ -16,6 +16,14 @@ public:
     char* getBuffer() { return buffer.get(); }
     int   getLength() const noexcept { return length; }
     int   getComponentSize() const noexcept { return componentSize; }
+    bool  isBWinverted() const noexcept { return isInverted; }
+
+    int   getWindowC() const {
+        return wc;
+    }
+    int getWindowW() const {
+        return ww;
+    }
 
     bool decode();
 
@@ -24,9 +32,14 @@ protected:
     int width    = 0;
     int height   = 0;
     int channels = 0;
-    //int depth    = 0;
-    int length = 0;
+
+    int length = 0;     // pixel buffer length in bytes
     int componentSize = 8;
+    bool isInverted = false;    // inverted BW
+
+    // DICOM parameters
+    int ww = 256;
+    int wc = 127;
 
     std::unique_ptr<char[]> buffer;
 };

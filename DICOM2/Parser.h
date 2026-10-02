@@ -35,8 +35,15 @@ public:
     DicomTree* SReport();
     DicomTree* FindTag(DWORD tag);
     const char* GetTagValue(DWORD tag);
+    int         GetTagValueI(DWORD tag, DWORD defVal = INT_MAX);
     DWORD       GetTagValueUI(DWORD tag, DWORD defVal = UINT_MAX);
     double      GetTagValueD(DWORD tag);
+
+    // exposed DICOM image parameters
+    int         GetWindowC() const noexcept;
+    int         GetWindowW() const noexcept;
+    int         isBWinverted() const noexcept;
+    uint32_t    GetPaddingValue() const noexcept;
 
 protected:
     bool ReadDcm();

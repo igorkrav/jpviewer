@@ -37,8 +37,13 @@ bool DICOMfile::decode()
         channels = frame->components();
         length = frame->length();
         componentSize = frame->precision();
+        isInverted = dcm->isBWinverted();
+
         buffer = std::make_unique<char[]>(length);
         memcpy(buffer.get(), frame->getBuffer(), frame->length());
+
+        ww = dcm->GetWindowW();
+        wc = dcm->GetWindowC();
 
         return true;
     }

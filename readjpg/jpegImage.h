@@ -33,15 +33,60 @@ public:
     int get_height() const { return height; }
     int get_subsamp() const { return subsamp; }
     int get_channels() const { return channels; }
+    float getmaxPixValue() const noexcept {return maxPixValue;}
+    bool  isBWinverted() const noexcept { return isInverted; }
     unsigned char* get_buffer() const { return imgBuf; }
     const std::wstring& get_filename() const { return filename; }
     const std::wstring get_filename_only() const;
 
-    int get_precision() { return precision; }
-    void set_precision(int v) { precision = v; }
+    int get_precision() const { return precision; }
+    void set_precision(int v) {
+        switch (v) {
+        case 8:
+            maxPixValue = 256.f;
+            break;
+        case 12:
+            // DEBUG
+            maxPixValue = (float)(1 << 12) - 1.f;
+            //maxPixValue = (float)(1 << 16) - 1.f;
+            break;
+        case 16:
+            maxPixValue = (float)(1 << 16) - 1.f;
+            break;
+        default:
+            maxPixValue = 256.f;
+            break;
+        }
+        precision = v;
+    }
 
     void free_buffer();
     void detect_and_load();
+
+    float GetWC() const
+    {
+        if (maxPixValue > 0.0f)
+        {
+            float _wc = ((float)wc) / maxPixValue;
+            if (_wc < 1.f)
+                return _wc;
+        }
+        //((GLfloat)m_wc)/m_maxPixValue;
+        return 0.5f;
+    }
+
+    float GetWW() const {
+        if (maxPixValue > 0.0f)
+        {
+            //GLfloat a_ww = (m_max - m_min) + 1.0f;
+            float _ww = ((float)ww) / maxPixValue;
+            if (_ww <= 1.f)
+                return _ww;
+        }
+        //((GLfloat)m_wc)/m_maxPixValue;
+        return 1.f;
+    }
+
 
 protected:
     int decode_jxl();
@@ -64,7 +109,13 @@ protected:
     int width;
     int height;
     int subsamp;
+    int depth = 4;
     int channels;       // number of color channels (RGBA - 4)
     int precision = 8;  // 8bit usualy if not stated otherwise
+    float maxPixValue = 256.f;
+    bool isInverted = false;    // inverted BW
+
+    int ww = 256;
+    int wc = 127;
 };
 

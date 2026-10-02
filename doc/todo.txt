@@ -5,3 +5,8 @@
  Pass wc/ww into shader
  Recalculate pixel value for 12/16 bit images and 
  for 8bit images when wc/ww isn't max (127/256)
+- Add text rendering
+
+Issues
+------
+12bit image not rendered properly as the image max value (4095) in the texture converted to 4095/65355.
