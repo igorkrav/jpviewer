@@ -10,11 +10,11 @@
 #include "DicomTag.h"
 #include "Tree.h"
 #include "DcmDict.h"
-#include "stdTools.h"
 #include "DICTION.H"
 #include "ImageData.h"
 #include <iostream>
 #include <iomanip>
+#include "ctools.h"
 
 int KParser::m_level = 0;     // recursion level
 

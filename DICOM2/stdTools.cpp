@@ -1,8 +1,0 @@
-//
-//////////////////////////////////////////////////////////////////////
-
-#include "Common.h"
-#include "stdTools.h"
-
-
-// Replace va_start/va_end with variadic template

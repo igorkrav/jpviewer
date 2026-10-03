@@ -11,7 +11,6 @@
 #include "DcmDict.h"
 #include "ctools.h"
 
-#include "ImageFile.h"
 #include "jpegImage.h"
 
 ImageData::ImageData(DicomTree* tree, int imageCount)

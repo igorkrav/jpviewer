@@ -23,6 +23,7 @@
     <RootNamespace>DICOM2</RootNamespace>
     <Keyword>MFCProj</Keyword>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>ImageLib</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -258,7 +259,6 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
     <ClCompile Include="LibraryInit.cpp" />
     <ClCompile Include="memstream.cpp" />
     <ClCompile Include="Parser.cpp" />
-    <ClCompile Include="stdTools.cpp" />
     <ClCompile Include="StrMap.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Tree.cpp" />
@@ -281,7 +281,6 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
     <ClInclude Include="memstream.h" />
     <ClInclude Include="Parser.h" />
     <ClInclude Include="Common.h" />
-    <ClInclude Include="stdTools.h" />
     <ClInclude Include="strless.h" />
     <ClInclude Include="StrMap.h" />
     <ClInclude Include="Texture.h" />

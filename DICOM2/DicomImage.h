@@ -1,5 +1,9 @@
 #pragma once
 #include "Image.h"
+
+class ImageFrame;
+class ImageData;
+
 class DicomImage :
     public Image
 {
@@ -10,5 +14,10 @@ public:
     DicomImage() = default;
     DicomImage(const wchar_t* filename);
 
+protected:
+    std::shared_ptr<ImageFrame> frame(int idx);
+
+protected:
+    std::unique_ptr<ImageData>  imageData;
 };
 

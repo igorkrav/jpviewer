@@ -3,7 +3,6 @@
 #include <string.h>
 #include <limits.h>
 #include "DicomTag.h"
-#include "stdTools.h"
 #include "ctools.h"
 
 const int    KDicomTag::INT_NOVALUE  = INT_MAX;

@@ -25,6 +25,7 @@ public:
     bool IsMultiFrame() const noexcept { return frameCount > 1; }
 
     std::shared_ptr<ImageFrame> frame(int idx);
+    std::unique_ptr<ImageData>& getImageData() noexcept { return m_image; }
 
     int     Parse(DicomTree* pNode = nullptr);
     int     ParseImage(DicomTree* pNode = nullptr);

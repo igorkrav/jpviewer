@@ -1,6 +1,5 @@
 #include "Common.h"
 #include "UnitConvert.h"
-#include "stdTools.h"
 #include "ctools.h"
 
 UnitConvert::ConvMap  UnitConvert::m_map;

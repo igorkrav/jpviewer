@@ -1,6 +1,7 @@
 #include "DicomImage.h"
 #include "Parser.h"
 #include "ImageFrame.h"
+#include "ImageData.h"
 #include "ctools.h"
 
 int DicomImage::decode()
@@ -15,7 +16,13 @@ int DicomImage::decode()
         return false;
     }
 
-    auto frame = dcm->frame(0);
+    // move ImageData from parser to DicomImage
+    // the parser will be deleted after this function returns,
+    // so we need to take ownership of the ImageData
+    // 
+    imageData = std::move(dcm->getImageData());
+
+    auto frame = imageData->frame(0);
 
     if (frame != nullptr &&
         frame->length() > 0 &&
@@ -51,4 +58,15 @@ int DicomImage::decode()
 DicomImage::DicomImage(const wchar_t* filename)
     : Image(filename)
 {
+}
+
+std::shared_ptr<ImageFrame> DicomImage::frame(int idx)
+{
+    if (imageData != nullptr) {
+        auto fr = imageData->frame(idx);
+        if (fr != nullptr) {
+            return (fr);// imageData->frame(idx));
+        }
+    }
+    return nullptr;
 }
