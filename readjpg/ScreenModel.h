@@ -13,7 +13,7 @@
 #include <condition_variable>
 #include <queue>
 
-class jpegImage;
+class Image;
 class file_list;
 
 class ScreenModel
@@ -32,7 +32,7 @@ public:
 
     void setScale(float v) { scale = v; }
     
-    jpegImage* getCurrentImage() const { return jpeg.get(); }
+    Image* getCurrentImage() const { return jpeg.get(); }
     int getImageCount() const;
     int getCurrentImageIndex() const;
 
@@ -79,9 +79,9 @@ private:
     int windowHeight;
 
     // Resources
-    std::unique_ptr<jpegImage> jpeg;
+    std::unique_ptr<Image> jpeg;
     std::unique_ptr<file_list> files;
-    std::map<int, std::unique_ptr<jpegImage>> jpegCache;
+    std::map<int, std::unique_ptr<Image>> jpegCache;
     
     // Threading
     std::thread loadingThread;

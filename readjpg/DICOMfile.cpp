@@ -2,7 +2,7 @@
 #include "DICOMfile.h"
 #include "Parser.h"
 #include "ImageFrame.h"
-#include "strconv.h"
+#include "ctools.h"
 #include "memory.h"
 
 DICOMfile::DICOMfile(const char* filename)

@@ -13,7 +13,8 @@
 
 #include "toml.hpp"
 #include "tomlx.h"
-#include "strconv.h"
+#include "ctools.h"
+#include "LibraryInit.h"
 
 int read_config();
 void help(const char *name);
@@ -30,6 +31,8 @@ int ypos = 100;
 
 int main(int argc, char* argv[])
 {
+    InitializeImageLib();
+
     read_config();
 
     help(argv[0]);
@@ -37,6 +40,7 @@ int main(int argc, char* argv[])
         return -1;
     }
 
+    std::cout << "Opening image: " << argv[1] << std::endl;
     std::unique_ptr<Screen> screen =
         std::make_unique<Screen>(winWidth, winHeight,
                                  xpos, ypos, string_to_wstring(argv[1]).c_str());

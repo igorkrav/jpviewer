@@ -133,7 +133,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
     <ClCompile>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
-      <AdditionalIncludeDirectories>\_Inc;\Libs\MsCommonCode;C:\Libs\libjpeg-turbo-12\src\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;WINVER=0x501;NDEBUG;WIN32;_WINDOWS;__DICOM2_LIB;_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -145,7 +145,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
       <ProgramDataBaseFileName>$(OutDir)</ProgramDataBaseFileName>
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -155,6 +155,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
       <OutputFile>$(OutDir)$(TargetFileName)</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <TargetMachine>MachineX64</TargetMachine>
+      <AdditionalLibraryDirectories>C:\Libs\glew-2.3.1\lib\Release\x64\</AdditionalLibraryDirectories>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -207,7 +208,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>\_Inc;\Libs\MsCommonCode;C:\Libs\libjpeg-turbo-12\src\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;WIN32;_WINDOWS;__DICOM2_LIB;_CRT_SECURE_NO_DEPRECATE;WINVER=0x501;_CRT_NON_CONFORMING_SWPRINTFS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -229,6 +230,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
       <OutputFile>$(OutDir)$(TargetFileName)</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <TargetMachine>MachineX64</TargetMachine>
+      <AdditionalLibraryDirectories>C:\Libs\glew-2.3.1\lib\Debug\x64\</AdditionalLibraryDirectories>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -243,34 +245,44 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ctools.cpp" />
+    <ClCompile Include="DicomImage.cpp" />
     <ClCompile Include="DicomTag.cpp" />
     <ClCompile Include="DicomTagInit.cpp" />
     <ClCompile Include="DicomTree.cpp" />
+    <ClCompile Include="Image.cpp" />
     <ClCompile Include="ImageData.cpp" />
     <ClCompile Include="ImageFrame.cpp" />
     <ClCompile Include="ImageFile.cpp" />
+    <ClCompile Include="jxlImage.cpp" />
+    <ClCompile Include="LibraryInit.cpp" />
     <ClCompile Include="memstream.cpp" />
     <ClCompile Include="Parser.cpp" />
     <ClCompile Include="stdTools.cpp" />
     <ClCompile Include="StrMap.cpp" />
+    <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Tree.cpp" />
     <ClCompile Include="UnitConvert.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ctools.h" />
     <ClInclude Include="DcmDict.h" />
+    <ClInclude Include="DicomImage.h" />
     <ClInclude Include="DicomInfo.h" />
     <ClInclude Include="DicomTag.h" />
     <ClInclude Include="DicomTree.h" />
+    <ClInclude Include="Image.h" />
     <ClInclude Include="ImageData.h" />
     <ClInclude Include="ImageFrame.h" />
     <ClInclude Include="ImageFile.h" />
+    <ClInclude Include="jxlImage.h" />
+    <ClInclude Include="LibraryInit.h" />
     <ClInclude Include="memstream.h" />
     <ClInclude Include="Parser.h" />
     <ClInclude Include="Common.h" />
     <ClInclude Include="stdTools.h" />
     <ClInclude Include="strless.h" />
     <ClInclude Include="StrMap.h" />
+    <ClInclude Include="Texture.h" />
     <ClInclude Include="Tree.h" />
     <ClInclude Include="UnitConvert.h" />
   </ItemGroup>

@@ -8,7 +8,8 @@
 #include "ScreenModel.h"
 #include "jpegImage.h"
 #include "file_list.h"
-#include "strconv.h"
+#include "ctools.h"
+#include "Image.h"
 #include <iostream>
 #include <queue>
 #include <cmath>
@@ -30,8 +31,13 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     files = std::make_unique<file_list>();
     files->load_from_directory(directory);
 
-    if (files->get_count() > 0)
-        jpeg = std::make_unique<jpegImage>(files->get_current());
+    if (files->get_count() > 0) {
+        std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
+        jpeg = Image::create(ext, files->get_current());
+        //    std::make_unique<jpegImage>(files->get_current());
+        if (jpeg && jpeg->is_ready2load())
+            jpeg->open();
+    }
 
     // Start background loading thread
     loadingThread = std::thread(&ScreenModel::loadJpegThread, this);
@@ -202,7 +208,7 @@ void ScreenModel::loadJpegThread()
             for (const auto& [idx, jpegPtr] : jpegCache) {
                 if (!m_running) return;
                 if (jpegPtr && jpegPtr->is_ready2load()) {
-                    jpegPtr->detect_and_load();
+                    jpegPtr->open();
                 }
             }
         }
@@ -236,7 +242,9 @@ void ScreenModel::updateImage(int step)
             jpegCache.erase(it);
         }
         else {
-            jpeg = std::make_unique<jpegImage>(files->get_current());
+            std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
+            jpeg = Image::create(ext, files->get_current());
+            jpeg->open();
         }
     }
     image_ready = false;
@@ -280,7 +288,8 @@ void ScreenModel::scheduleJpeg(int idx)
         auto it = jpegCache.find(idx);
 
         if (it == jpegCache.end()) {
-            jpegCache.try_emplace(idx, std::make_unique<jpegImage>(files->get_file(idx), true));
+            std::wstring ext = std::filesystem::path(files->get_file(idx)).extension().wstring();
+            jpegCache.try_emplace(idx, Image::create(ext, files->get_file(idx)));
             notify = true;
         }
     }

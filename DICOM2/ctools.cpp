@@ -124,3 +124,107 @@ bool iequals(const char* str1, const char* str2)
 {
     return iequals(std::string(str1), std::string(str2));
 }
+
+std::wstring to_lowercase(const std::wstring& str) {
+    std::wstring lowerStr = str;
+    std::transform(lowerStr.begin(), lowerStr.end(), lowerStr.begin(), [](wchar_t c) {
+        return std::tolower(c);
+        });
+    return lowerStr;
+}
+std::string to_lowercase(const std::string& str) {
+    std::string lowerStr = str;
+    std::transform(lowerStr.begin(), lowerStr.end(), lowerStr.begin(), [](unsigned char c) {
+        return std::tolower(c);
+        });
+    return lowerStr;
+}
+
+std::string wstring_to_string2(const std::wstring& wstr)
+{
+    if (wstr.empty()) return {};
+
+    // Determine required buffer size
+    std::setlocale(LC_ALL, ""); // Set to environment default (e.g., en_US.UTF-8)
+    size_t len = wstr.length() * MB_CUR_MAX + 1;
+    std::string str(len, '\0');
+
+    size_t res = std::wcstombs(&str[0], wstr.c_str(), len);
+    if (res == static_cast<size_t>(-1)) {
+        return ""; // Conversion error
+    }
+
+    str.resize(res);
+
+    return str;
+}
+
+std::string wstring_to_string(const std::wstring& wstr)
+{
+    return wstring_to_string(wstr.c_str());
+}
+
+std::string wstring_to_string(const wchar_t* wstr)
+{
+    if (std::wcslen(wstr) < 1) return {};
+
+    // Determine required buffer size
+    std::setlocale(LC_ALL, ""); // Set to environment default (e.g., en_US.UTF-8)
+    size_t len = std::wcslen(wstr) * MB_CUR_MAX + 1;
+    std::string str(len, '\0');
+
+    size_t res = std::wcstombs(&str[0], wstr, len);
+    if (res == static_cast<size_t>(-1)) {
+        return ""; // Conversion error
+    }
+
+    str.resize(res);
+
+    return str;
+}
+
+std::wstring string_to_wstring(const std::string& str, const std::locale& loc)
+{
+    if (str.empty()) return std::wstring();
+
+    // Get the ctype facet for the specified locale
+    const auto& facet = std::use_facet<std::ctype<wchar_t>>(loc);
+
+    std::wstring result(str.size(), L'\0');
+    facet.widen(str.data(), str.data() + str.size(), result.data());
+
+    return result;
+}
+
+std::string trim(const char* s)
+{
+    std::string data = s;
+
+    return trim(data);
+}
+
+std::string CopyTrim(std::string& s)
+{
+    std::string data = s;
+
+    return trim(data);
+}
+
+std::string trim(std::string& s)
+{
+    auto wsfront = std::find_if_not(s.begin(), s.end(), [](unsigned char c) {return std::isspace(c); });
+    auto wsback = std::find_if_not(s.rbegin(), s.rend(), [](unsigned char c) {return std::isspace(c); }).base();
+    return (wsback <= wsfront ? std::string() : std::string(wsfront, wsback));
+}
+
+void Tolower(std::string& data)
+{
+    std::transform(data.begin(), data.end(), data.begin(), ::tolower);
+}
+
+double atof(const std::string& data)
+{
+    std::string _data = trim(data.c_str());
+
+    return atof(_data.c_str());
+}

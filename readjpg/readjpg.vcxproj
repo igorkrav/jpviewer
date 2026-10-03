@@ -130,6 +130,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\Libs\glfw-3.4.bin.WIN64\lib-vc2022;C:\Libs\libjpeg-turbo\build\Release\;C:\Libs\libjpeg-turbo-12\build12dbg\Release\;$(SolutionDir)\DICOM2\$(PlatformTarget)\$(Configuration)</AdditionalLibraryDirectories>
       <AdditionalDependencies>DICOM2.lib;turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32s.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/WHOLEARCHIVE:DICOM2.lib %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -142,8 +143,6 @@
     <ClCompile Include="ScreenModel.cpp" />
     <ClCompile Include="ScreenView.cpp" />
     <ClCompile Include="shader.cpp" />
-    <ClCompile Include="strconv.cpp" />
-    <ClCompile Include="Texture.cpp" />
     <ClCompile Include="tomlx.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -156,8 +155,6 @@
     <ClInclude Include="ScreenModel.h" />
     <ClInclude Include="ScreenView.h" />
     <ClInclude Include="shader.h" />
-    <ClInclude Include="strconv.h" />
-    <ClInclude Include="Texture.h" />
     <ClInclude Include="tomlx.h" />
   </ItemGroup>
   <ItemGroup>

@@ -9,12 +9,6 @@
 #include <algorithm>
 
 
-std::string CopyTrim(std::string &s);
-std::string trim(const char* s);
-std::string trim(std::string &s);
-void Tolower(std::string &data);
-double atof(const std::string &data);
-
 template<typename... Args>
 std::string stdprintf(const char* format, Args... args)
 {

@@ -11,7 +11,7 @@
 #include "shader.h"
 #include "Texture.h"
 #include "ScreenModel.h"
-#include "strconv.h"
+#include "ctools.h"
 
 // Linked shaders for linux
 #ifdef _MSC_VER
@@ -106,12 +106,12 @@ void ScreenView::setupShader()
 
 void ScreenView::setupImage(ScreenModel& model)
 {
-    const jpegImage* jpeg = model.getCurrentImage();
+    const Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
 
     if (jpeg->is_loaded() && !jpeg->is_texture()) {
         // Note: Casting away const for load_texture if needed
-        const_cast<jpegImage*>(jpeg)->load_texture();
+        const_cast<Image*>(jpeg)->load_texture();
     }
 
     if (!model.isImageReady())
@@ -131,7 +131,7 @@ void ScreenView::updateVertices(const ScreenModel& model)
 {
     glViewport(0, 0, width, height);
 
-    const jpegImage* jpeg = model.getCurrentImage();
+    const Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
 
     float scalex = model.getScale();
@@ -179,7 +179,7 @@ void ScreenView::render(ScreenModel& model)
 {
     setupImage(model);
 
-    const jpegImage* jpeg = model.getCurrentImage();
+    const Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
 
     if (jpeg->is_texture()) {
@@ -192,14 +192,14 @@ void ScreenView::render(ScreenModel& model)
 
 void ScreenView::renderFrame(const ScreenModel& model)
 {
-    const jpegImage* jpeg = model.getCurrentImage();
+    const Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
 
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     if (jpeg->is_loaded() && !jpeg->is_texture()) {
-        const_cast<jpegImage*>(jpeg)->load_texture();
+        const_cast<Image*>(jpeg)->load_texture();
     }
 
     if (isValid() && jpeg->is_texture())

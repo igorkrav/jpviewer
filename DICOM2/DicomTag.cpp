@@ -4,6 +4,7 @@
 #include <limits.h>
 #include "DicomTag.h"
 #include "stdTools.h"
+#include "ctools.h"
 
 const int    KDicomTag::INT_NOVALUE  = INT_MAX;
 const DWORD  KDicomTag::UINT_NOVALUE = UINT_MAX;

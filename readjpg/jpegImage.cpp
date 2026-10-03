@@ -1,3 +1,4 @@
+#include "Image.h"
 /*
  * Copyright(C) 2026 Igor Kravchenko <igorkrav@gmail.com>
  * 
@@ -16,6 +17,8 @@
 #include <memory.h>
 #include <memory>
 
+#include <turbojpeg.h>
+
 #include <jxl/decode.h>
 #include <jxl/codestream_header.h>
 #include <jxl/resizable_parallel_runner.h>
@@ -27,40 +30,22 @@
 #include "DICOMfile.h"
 #include <ImageFile.h>
 
+ // MAGIC STEP: Self-registration via a global static variable.
+ // This executes before main() runs, registering the "jpeg" keyword.
+static bool jpgRegistered = Image::registerType(L".jpeg", [](const wchar_t* filename) {
+    return std::make_unique<jpegImage>(filename, true);
+    });
+static bool jpegRegistered = Image::registerType(L".jpg", [](const wchar_t* filename) {
+    return std::make_unique<jpegImage>(filename, true);
+    });
+
 jpegImage::jpegImage(const wchar_t* _filename, bool delay_load)
-    : imgBuf(nullptr), width(0), height(0), subsamp(0) , filename(_filename)
-    , jpegBuf(nullptr), jpegSize(0)
-    , tx(nullptr)
-    , channels(0)
+    : Image(_filename, delay_load)
 {
-    // std::cout << "Loading image: " << std::filesystem::path(filename).string() << " (" << width << "x" << height << ")" << std::endl;
-    if (!delay_load) {
-        detect_and_load();
-    }
 }
 
 jpegImage::~jpegImage()
 {
-    if (imgBuf) {
-        free(imgBuf);
-        imgBuf = nullptr;
-    }
-}
-
-const std::unique_ptr<Texture>& jpegImage::get_texture() const { return tx; }
-
-void jpegImage::load_texture()
-{
-    if (tx == nullptr) {
-        tx = std::make_unique<Texture>(
-            get_width(),
-            get_height(),
-            get_channels(),
-            get_buffer()
-            ,precision);
-        //tx->set_precision(precision);
-        free_buffer();
-    }
 }
 
 void jpegImage::detect_and_load()
@@ -92,31 +77,27 @@ void jpegImage::detect_and_load()
     //std::cout << "Loaded image: " << std::filesystem::path(filename).string() << " (" << width << "x" << height << ")" << std::endl;
 }
 
-int jpegImage::load_file()
+int jpegImage::decode()
 {
-    std::filesystem::path filePath(filename);
-    std::ifstream file(filePath, std::ios::binary | std::ios::ate);
+    unsigned char* buf = decompress_jpeg(
+        jpegBuf,
+        jpegSize);
 
-    if (!file.is_open()) {
-        return 0;
-    }
+    if (buf != nullptr) {
+        //width = jp->getWidth();
+        //height = jp->getHeight();
+        //channels = jp->getChannels();
+        //set_precision(jp->getPrecision());
+        //depth = jp->getDepth();
+        //ww = jp->getWWidth();
+        //wc = jp->getWCenter();
 
-    // Get the current position (which is the end of the file, yielding the size)
-    jpegSize = static_cast<int> (file.tellg());
+        //imgBuf = (unsigned char*)malloc(width * height * depth);
+        //if (imgBuf) {
+        //    memcpy(imgBuf, buf, jp->getBufferSize());
+        //}
 
-    // Seek back to the beginning to start reading
-    file.seekg(0, std::ios::beg);
-
-    // Allocate a vector buffer of the exact required size
-    jpegBuf = (unsigned char*)malloc(jpegSize);
-
-    // Read the contents as a continuous block of raw bytes
-    if (!file.read(reinterpret_cast<char*>(jpegBuf), jpegSize)) {
-        free(jpegBuf);
-        jpegBuf = nullptr;
-        jpegSize = 0;
-
-        return 0;
+        return 1;
     }
 
     return 1;
@@ -154,20 +135,6 @@ int jpegImage::load_jpeg()
     }
 
     return 0;
-}
-
-const std::wstring jpegImage::get_filename_only() const
-{
-    std::filesystem::path filePath = filename;
-    return filePath.filename().wstring();
-}
-
-void jpegImage::free_buffer()
-{
-    if (imgBuf) {
-        free(imgBuf);
-        imgBuf = nullptr;
-    }
 }
 
 void jpegImage::load_jxl()
@@ -300,4 +267,87 @@ int jpegImage::decode_jxl()
     subsamp = 0; // Not applicable for JXL, but set to 0 for consistency
 
     return 0;
+}
+
+unsigned char* jpegImage::decompress_jpeg(
+    const unsigned char* jpegBuf,
+    unsigned long jpegSize)
+{
+    // 1. Initialize the modern instance handle
+    tjhandle handle = tj3Init(TJINIT_DECOMPRESS);
+    if (handle == nullptr) {
+        return nullptr;
+    }
+
+    // 2. Read the image header to find out the precision and dimensions
+    if (tj3DecompressHeader(handle, jpegBuf, jpegSize)) {
+        tj3Destroy(handle);
+        return nullptr;
+    }
+
+    width = tj3Get(handle, TJPARAM::TJPARAM_JPEGWIDTH);
+    height = tj3Get(handle, TJPARAM::TJPARAM_JPEGHEIGHT);
+    precision = tj3Get(handle, TJPARAM_PRECISION); // Returns 8 or 12
+    const TJCS clr_space = (TJCS)tj3Get(handle, TJPARAM_COLORSPACE);
+    TJPF format = TJPF_RGBA;
+
+    if (clr_space == TJCS_GRAY) {
+        // one component image - grayscale
+        if (precision > 8)
+            depth = 2;
+        else
+            depth = 1;
+        format = TJPF_GRAY;
+        channels = 1;
+    }
+    else {
+        // 4 components - RGBA
+        channels = 4;
+        depth = 4;
+    }
+
+    printf("Image dimensions: %dx%d (%d-bit) c-space %d\n", width, height, precision, depth);
+
+    if (imgBuf) {
+        delete[] imgBuf;
+        imgBuf = nullptr;
+    }
+    int res = 0;
+
+    switch (precision) {
+    case 8: {
+        // Standard 8-bit flow
+        imgsize = width * height * depth;
+        imgBuf = new unsigned char[imgsize]; // RGB
+        res = tj3Decompress8(handle, jpegBuf, jpegSize, imgBuf, 0, format);
+    }
+          break;
+    case 12: {
+        // 12-bit flow: Requires a 16-bit destination array (short)
+        imgsize = width * height * depth;
+        imgBuf = new unsigned char[imgsize]; // RGB
+
+        res = tj3Decompress12(handle, jpegBuf, jpegSize,
+            reinterpret_cast<short*>(imgBuf), 0, format);
+    }
+           break;
+    case 16:
+        // 16-bit flow: Requires a 16-bit destination array (short)
+        imgsize = width * height * depth;
+        imgBuf = new unsigned char[imgsize]; // RGB
+
+        res = tj3Decompress16(handle, jpegBuf, jpegSize,
+            reinterpret_cast<unsigned short*>(imgBuf), 0, format);
+
+        break;
+    }
+
+    // 3. Clean up
+    tj3Destroy(handle);
+
+    if (res) {
+        delete[] imgBuf;
+    }
+
+    return imgBuf;
 }
