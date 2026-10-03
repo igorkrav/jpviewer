@@ -8,6 +8,7 @@
 class Image
 {
 public:
+    Image() = default;
     Image(const wchar_t* filename, bool delay_load = false);
     virtual ~Image() noexcept
     {
@@ -37,11 +38,13 @@ public:
     int is_texture() const { return tx != nullptr; }     // texture is loaded
     int get_width() const { return width; }
     int get_height() const { return height; }
+    int get_depth() const { return depth; }
     int get_subsamp() const { return subsamp; }
     int get_channels() const { return channels; }
     float getmaxPixValue() const noexcept { return maxPixValue; }
     bool  isBWinverted() const noexcept { return isInverted; }
     unsigned char* get_buffer() const { return imgBuf; }
+    int get_buffer_size() const { return imgsize; }
     const std::wstring& get_filename() const { return filename; }
     const std::wstring get_filename_only() const;
 
@@ -103,7 +106,7 @@ private:
     static std::unordered_map<std::wstring, CreatorFunc>& getRegistry();
 
 protected:
-    // read file into jpegBuf and set jpegSize
+    // read file into compressedBuf and set compressedSize
     int  load_file();
     void find_min_max();
 
@@ -112,14 +115,16 @@ protected:
     unsigned char* imgBuf;
     int imgsize = 0;
 
-    long jpegSize;
-    unsigned char* jpegBuf;
+    // compressed data
+    long compressedSize = 0;
+    unsigned char* compressedBuf = nullptr;
+
     std::wstring filename;
-    int width;
-    int height;
-    int subsamp;
+    int width = 0;
+    int height = 0;
+    int subsamp = 0;
     int depth = 4;
-    int channels;       // number of color channels (RGBA - 4)
+    int channels = 0;       // number of color channels (RGBA - 4)
     int precision = 8;  // 8bit usualy if not stated otherwise
     float maxPixValue = 256.f;
     bool isInverted = false;    // inverted BW

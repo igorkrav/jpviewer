@@ -2,6 +2,7 @@
 #include "LibraryInit.h"
 #include "jxlImage.h"
 #include "DicomImage.h"
+#include "jpegImage.h"
 
 void InitializeImageLib() {
     // This empty function forces the linker to look at this file,
@@ -17,6 +18,12 @@ void InitializeImageLib() {
             });
         Image::registerType(L".img", [](const wchar_t* filename) {
             return std::make_unique<DicomImage>(filename);
+            });
+        Image::registerType(L".jpeg", [](const wchar_t* filename) {
+            return std::make_unique<jpegImage>(filename, true);
+            });
+        Image::registerType(L".jpg", [](const wchar_t* filename) {
+            return std::make_unique<jpegImage>(filename, true);
             });
         initialized = true;
     }

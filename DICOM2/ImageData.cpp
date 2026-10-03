@@ -12,6 +12,7 @@
 #include "ctools.h"
 
 #include "ImageFile.h"
+#include "jpegImage.h"
 
 ImageData::ImageData(DicomTree* tree, int imageCount)
     : tree(tree)
@@ -205,28 +206,27 @@ void ImageData::setPlanar_confg(uint32_t v)
 std::shared_ptr<ImageFrame> ImageData::CreateJpeg(DicomTree* image, int idx)
 {
     if (image) {
-        std::unique_ptr<ImageFile> jp = std::make_unique<ImageFile>();
+        std::unique_ptr<jpegImage> jp = std::make_unique<jpegImage>();
         unsigned char* buf = jp->decompress_jpeg(
             image->data().tagbuffer(),
             image->data().length());
         if (buf != nullptr) {
-            ProcessPPV(buf, jp->getBufferSize());
+            ProcessPPV(buf, jp->get_buffer_size());
 
-            std::unique_ptr<char[]> bufdest = std::make_unique<char[]>(jp->getBufferSize());
-            std::memcpy(bufdest.get(), buf, jp->getBufferSize());
+            std::unique_ptr<char[]> bufdest = std::make_unique<char[]>(jp->get_buffer_size());
+            std::memcpy(bufdest.get(), buf, jp->get_buffer_size());
 
             if (buf) {
                 // create ImageFrame here
                 frames[idx] = std::make_shared<ImageFrame>(
                     std::move(bufdest),
-                    jp->getWidth(),
-                    jp->getHeight(),
-                    jp->getDepth(),
+                    jp->get_width(),
+                    jp->get_height(),
+                    jp->get_depth(),
                     idx
                 );
-                frames[idx]->setPrecision(jp->getPrecision());
-                frames[idx]->setComponents(jp->getDepth());
-
+                frames[idx]->setPrecision(jp->get_precision());
+                frames[idx]->setComponents(jp->get_channels());
                 return frames[idx];
             }
         }

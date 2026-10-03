@@ -18,24 +18,18 @@ class jpegImage : public Image
 {
 //protected:
 public:
+    jpegImage();
     jpegImage(const wchar_t* filename, bool delay_load = false);
     virtual ~jpegImage();
 
-    void detect_and_load();
     int decode() override;
 
-protected:
     unsigned char* decompress_jpeg(
         const unsigned char* jpegBuf,
         unsigned long jpegSize);
 
-    int decode_jxl();
-
-    int load_jpeg();
-    void load_jxl();
-    void load_dicom();
-
-
 protected:
+public:
+
 };
 

@@ -35,6 +35,13 @@ int DicomImage::decode()
         ww = dcm->GetWindowW();
         wc = dcm->GetWindowC();
 
+        // check if need to read padding value, smallest and largest values
+        // or other windowing parameters from DICOM tags
+        // also check if need to read photometric interpretation, planar configuration, etc.
+        // For now, we just set maxPixValue based on precision
+        // possibly, find min and max pixel values in the image buffer if needed
+        maxPixValue = (float)((1 << precision) - 1);
+
         return true;
     }
 

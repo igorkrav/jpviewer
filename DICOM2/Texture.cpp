@@ -97,7 +97,7 @@ void Texture::update(int width, int height, unsigned char* data)
         0, internalFormat, width, height,
         0, format, dataType, data);
 
-    auto er = glGetError();
+    const auto er = glGetError();
 
     glGenerateMipmap(GL_TEXTURE_2D);
 

@@ -9,7 +9,7 @@
 Image::Image(const wchar_t* filename, bool delay_load)
     : filename(filename)
     , imgBuf(nullptr), width(0), height(0), subsamp(0)
-    , jpegBuf(nullptr), jpegSize(0)
+    , compressedBuf(nullptr), compressedSize(0)
     , tx(nullptr)
     , channels(0)
 {
@@ -29,19 +29,19 @@ int Image::load_file()
     }
 
     // Get the current position (which is the end of the file, yielding the size)
-    jpegSize = static_cast<int> (file.tellg());
+    compressedSize = static_cast<int> (file.tellg());
 
     // Seek back to the beginning to start reading
     file.seekg(0, std::ios::beg);
 
     // Allocate a vector buffer of the exact required size
-    jpegBuf = (unsigned char*)malloc(jpegSize);
+    compressedBuf = (unsigned char*)malloc(compressedSize);
 
     // Read the contents as a continuous block of raw bytes
-    if (!file.read(reinterpret_cast<char*>(jpegBuf), jpegSize)) {
-        free(jpegBuf);
-        jpegBuf = nullptr;
-        jpegSize = 0;
+    if (!file.read(reinterpret_cast<char*>(compressedBuf), compressedSize)) {
+        free(compressedBuf);
+        compressedBuf = nullptr;
+        compressedSize = 0;
 
         return 0;
     }
@@ -78,12 +78,12 @@ void Image::free_buffer()
 
 int Image::open()
 {
-    // load the image file into jpegBuf and set jpegSize
+    // load the image file into compressedBuf and set compressedSize
     int result = 1;// load_file();
     result = load_file();
 
-    if (jpegSize <= 0 || jpegBuf == nullptr) {
-        free(jpegBuf);
+    if (compressedSize <= 0 || compressedBuf == nullptr) {
+        free(compressedBuf);
         return 0;
     }
 

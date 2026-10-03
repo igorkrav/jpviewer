@@ -43,7 +43,7 @@ int jxlImage::decode_jxl()
     }
 
     // Set the input data buffer
-    JxlDecoderSetInput(dec.get(), jpegBuf, jpegSize);
+    JxlDecoderSetInput(dec.get(), compressedBuf, compressedSize);
     JxlDecoderCloseInput(dec.get());
 
     // 4. Configure output format (RGBA 8-bit per channel)

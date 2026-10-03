@@ -253,6 +253,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
     <ClCompile Include="ImageData.cpp" />
     <ClCompile Include="ImageFrame.cpp" />
     <ClCompile Include="ImageFile.cpp" />
+    <ClCompile Include="jpegImage.cpp" />
     <ClCompile Include="jxlImage.cpp" />
     <ClCompile Include="LibraryInit.cpp" />
     <ClCompile Include="memstream.cpp" />
@@ -274,6 +275,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
     <ClInclude Include="ImageData.h" />
     <ClInclude Include="ImageFrame.h" />
     <ClInclude Include="ImageFile.h" />
+    <ClInclude Include="jpegImage.h" />
     <ClInclude Include="jxlImage.h" />
     <ClInclude Include="LibraryInit.h" />
     <ClInclude Include="memstream.h" />
