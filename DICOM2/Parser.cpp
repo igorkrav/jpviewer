@@ -704,7 +704,7 @@ void KParser::FillInfo()
         }
         m_image->setWWidth( GetTagValueI(TAG_WINDOW_WIDTH,   defWW));
         m_image->setWCenter( GetTagValueI(TAG_WINDOW_CENTER, defWC));
-        m_image->setPaddingValue( GetTagValueI(TAG_PIXEL_PADDING_VALUE, 0));
+        m_image->setPaddingValue( GetTagValueN(TAG_PIXEL_PADDING_VALUE, 0));
         m_image->setSmallestVal( GetTagValueUI(TAG_SMALLEST_IMAGE_PIXEL_VALUE, 0));
         uint32_t largest = 256;
         if (m_image->getBits_stored() > 0) {
@@ -969,6 +969,25 @@ const char* KParser::GetTagValue(DWORD tag)
         return tp->data().tagvals();
 
     return "";
+}
+
+int KParser::GetTagValueN(DWORD tag, int defVal)
+{
+    DicomTree* tp = FindTag(tag);
+    if (tp) {
+        switch (tp->data().getType())
+        {
+        case KDicomTag::tag_intv:
+        case KDicomTag::tag_shortv:
+            return tp->data().tagvali();
+        case KDicomTag::tag_uintv:
+        case KDicomTag::tag_ushortv:
+            return tp->data().tagvaldw();
+        default:
+            break;
+        }
+    }
+    return defVal;
 }
 
 int KParser::GetTagValueI(DWORD tag, DWORD defVal)

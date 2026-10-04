@@ -108,6 +108,8 @@ public:
     DWORD  tag() const noexcept { return m_tag; }
     DWORD  VR()  const noexcept { return m_vr; }
 
+    TagType getType() const noexcept { return m_type; }
+
     const char* tagstr();
     const char* VRstr();
     int   length() const noexcept { return m_length; }

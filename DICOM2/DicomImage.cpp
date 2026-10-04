@@ -8,7 +8,7 @@ int DicomImage::decode()
 {
     std::string fname = wstring_to_string(filename);
 
-    std::unique_ptr<KParser> dcm = std::make_unique<KParser>(fname.c_str());
+    dcm = std::make_unique<KParser>(fname.c_str());
     if (dcm->Parse() <= 0)
         return false;
 
@@ -16,13 +16,7 @@ int DicomImage::decode()
         return false;
     }
 
-    // move ImageData from parser to DicomImage
-    // the parser will be deleted after this function returns,
-    // so we need to take ownership of the ImageData
-    // 
-    imageData = std::move(dcm->getImageData());
-
-    auto frame = imageData->frame(0);
+    auto frame = dcm->frame(0);
 
     if (frame != nullptr &&
         frame->length() > 0 &&
@@ -36,11 +30,22 @@ int DicomImage::decode()
         precision = frame->precision();
         isInverted = dcm->isBWinverted();
 
+
         imgBuf = new unsigned char[imgsize];
         memcpy(imgBuf, frame->getBuffer(), frame->length());
 
+        find_min_max();
+
         ww = dcm->GetWindowW();
         wc = dcm->GetWindowC();
+        if (ww <= 0) {
+            ww = (int)(maxPixValue + 1.0f);
+        }
+        if (12 == precision)
+        {
+            ww /= 16;  wc /= 16;
+            //ww = 256; wc = 128;
+        }
 
         // check if need to read padding value, smallest and largest values
         // or other windowing parameters from DICOM tags
@@ -60,13 +65,3 @@ DicomImage::DicomImage(const wchar_t* filename)
 {
 }
 
-std::shared_ptr<ImageFrame> DicomImage::frame(int idx)
-{
-    if (imageData != nullptr) {
-        auto fr = imageData->frame(idx);
-        if (fr != nullptr) {
-            return (fr);// imageData->frame(idx));
-        }
-    }
-    return nullptr;
-}

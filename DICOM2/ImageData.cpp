@@ -33,6 +33,9 @@ ImageData::ImageData(DicomTree* tree, int imageCount)
     , value_largest(256)
     , isInverted(false)
     , isUsePalette(false)
+    , transf_sntx("")
+    , photom_intr("")
+    , isPlanes(false)
 {
     if (imageCount > 0) {
         frames.resize(imageCount);
@@ -187,11 +190,11 @@ void ImageData::setPhotom_intr(const char* v)
 {
     photom_intr = v;
     // check Photometric Interpretation here
-    if (iequals(photom_intr, PHOTO_INTR_MONOCHROME1)) {
+    if (iequals(photom_intr, DcmDict::PHOTO_INTR_MONOCHROME1)) {
         isInverted = true;
         return;
     }
-    if (iequals(photom_intr, PHOTO_INTR_PALETTE_COLOR)) {
+    if (iequals(photom_intr, DcmDict::PHOTO_INTR_PALETTE_COLOR)) {
         isUsePalette = true;
         return;
     }

@@ -11,8 +11,10 @@ uniform sampler2D texture1;
 
 float parse(float c)
 {
-    if (inverted) c = 1.0 - c;
+    if (inverted) c = max_pixel - c;
     if (ww == 1.0) return c;
+    if (c < wc - ww*0.5) return 0.0;
+    if (c == 0.0) return 0.0;
     c = c - (wc - ww*0.5);
     return c/ww;
 }

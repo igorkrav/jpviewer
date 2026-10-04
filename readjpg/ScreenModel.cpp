@@ -13,6 +13,23 @@
 #include <iostream>
 #include <queue>
 #include <cmath>
+#include <chrono>
+
+static void OpenImage(std::unique_ptr<Image>& img)
+{
+    if (img && img->is_ready2load()) {
+        auto start = std::chrono::high_resolution_clock::now();
+        img->open();
+        auto end = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        
+        // Save duration to Image object
+        img->setOpenDurationMs(duration.count());
+        
+        // Log the result
+        std::wcout << L"Image open time: " << img->getOpenDurationMs() << L" ms" << std::endl;
+    }
+}
 
 ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory)
     : scale0(0.0f)
@@ -35,8 +52,9 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
         std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
         jpeg = Image::create(ext, files->get_current());
         //    std::make_unique<jpegImage>(files->get_current());
-        if (jpeg && jpeg->is_ready2load())
-            jpeg->open();
+        if (jpeg && jpeg->is_ready2load()) {
+            OpenImage(jpeg);
+        }
     }
 
     // Start background loading thread
@@ -122,14 +140,14 @@ void ScreenModel::reset()
     updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
 }
 
-void ScreenModel::nextImage()
+void ScreenModel::nextImage(bool force)
 {
-    updateImage(1);
+    updateImage(1, force);
 }
 
-void ScreenModel::previousImage()
+void ScreenModel::previousImage(bool force)
 {
-    updateImage(-1);
+    updateImage(-1, force);
 }
 
 void ScreenModel::updateViewport(int windowWidth, int windowHeight, int imageWidth, int imageHeight)
@@ -205,30 +223,30 @@ void ScreenModel::loadJpegThread()
             if (!m_running) return;
 
             // Load jpeg images in the cache
-            for (const auto& [idx, jpegPtr] : jpegCache) {
+            for (auto& [idx, jpegPtr] : jpegCache) {
                 if (!m_running) return;
                 if (jpegPtr && jpegPtr->is_ready2load()) {
-                    jpegPtr->open();
+                    OpenImage(jpegPtr);
                 }
             }
         }
     }
 }
 
-void ScreenModel::updateImage(int step)
+void ScreenModel::updateImage(int step, bool force)
 {
     if (!files) return;
 
     int idx = files->get_current_index();
     int idx_next = idx + step;
-    if (idx_next < 0 || idx_next >= files->get_total_files()) return;
+    //if (idx_next < 0 || idx_next >= files->get_total_files()) return;
 
     // Update current index
     if (step > 0) {
-        files->next();
+        files->next(force);
     }
     else {
-        files->prev();
+        files->prev(force);
     }
 
     // Check if the current image is already in the cache
@@ -244,6 +262,7 @@ void ScreenModel::updateImage(int step)
         else {
             std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
             jpeg = Image::create(ext, files->get_current());
+            OpenImage(jpeg);
             jpeg->open();
         }
     }

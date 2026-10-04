@@ -9,6 +9,7 @@ class DicomTree;
 class ImageData
 {
 public:
+    ImageData() = default;
     ImageData(DicomTree* tree, int imageCount);
 
     int size() const noexcept { return imageCount; }

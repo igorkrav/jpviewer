@@ -3,6 +3,7 @@
 
 class ImageFrame;
 class ImageData;
+class KParser;
 
 class DicomImage :
     public Image
@@ -18,6 +19,6 @@ protected:
     std::shared_ptr<ImageFrame> frame(int idx);
 
 protected:
-    std::unique_ptr<ImageData>  imageData;
+    std::unique_ptr<KParser> dcm;
 };
 

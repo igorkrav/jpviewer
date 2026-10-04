@@ -1,0 +1,1 @@
+(Stored Pixel Data (0028,0106 checked here) -->  Modality LUT -->  VOI LUT -->  Presentation LUT (Inversion if MONOCHROME1))

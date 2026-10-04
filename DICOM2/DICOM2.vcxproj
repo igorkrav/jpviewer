@@ -246,6 +246,7 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ctools.cpp" />
+    <ClCompile Include="DcmDict.cpp" />
     <ClCompile Include="DicomImage.cpp" />
     <ClCompile Include="DicomTag.cpp" />
     <ClCompile Include="DicomTagInit.cpp" />

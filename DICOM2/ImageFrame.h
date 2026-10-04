@@ -20,9 +20,7 @@ public:
 
     char* getBuffer() noexcept { return buffer.get(); }
     int length() const noexcept {
-        int bytes = 1;
-        //if (prec > 8) bytes = 2;
-        return w * h * _depth * bytes;
+        return w * h * _depth;
     }
     int width() const  noexcept{ return w; }
     int height() const noexcept { return h; }

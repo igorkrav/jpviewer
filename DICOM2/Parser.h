@@ -36,6 +36,7 @@ public:
     DicomTree* SReport();
     DicomTree* FindTag(DWORD tag);
     const char* GetTagValue(DWORD tag);
+    int         GetTagValueN(DWORD tag, int defVal = 0);
     int         GetTagValueI(DWORD tag, DWORD defVal = INT_MAX);
     DWORD       GetTagValueUI(DWORD tag, DWORD defVal = UINT_MAX);
     double      GetTagValueD(DWORD tag);

@@ -7,6 +7,7 @@
  for 8bit images when wc/ww isn't max (127/256)
 - Add text rendering
 - DICOM 12-16 bit rendering
+- File type detection (read first 8, 16, 128 bytes)
 
 Issues
 ------

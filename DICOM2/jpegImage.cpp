@@ -57,10 +57,10 @@ int jpegImage::decode()
         // in 12bit case the value range is [0.0, 0.0625], so we need to scale it to [0.0, 1.0] by multiplying by 16.0 
         // or we can set the window width and center accordingly to display the image correctly
         if (precision == 12) {
-            ww = (maxPixValue + 1.0f) / 16;
+            ww = static_cast<int>(maxPixValue + 1.0f) / 16;
         }
         else {
-            ww = (maxPixValue + 1.0f);
+            ww = static_cast<int>(maxPixValue + 1.0f);
         }
         wc = ww / 2;
         //width = jp->getWidth();

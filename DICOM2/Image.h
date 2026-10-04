@@ -83,17 +83,21 @@ public:
         return 0.5f;
     }
 
-    float GetWW() const {
+    float GetWW() const noexcept {
         if (maxPixValue > 0.0f)
         {
             //GLfloat a_ww = (m_max - m_min) + 1.0f;
-            float _ww = ((float)ww) / maxPixValue;
+            float _ww = ( (static_cast<float>(ww)) / maxPixValue);
             if (_ww <= 1.f)
                 return _ww;
         }
         //((GLfloat)m_wc)/m_maxPixValue;
         return 1.f;
     }
+
+    // Load time measurement (milliseconds)
+    long long getOpenDurationMs() const noexcept { return openDurationMs; }
+    void setOpenDurationMs(long long ms) noexcept { openDurationMs = ms; }
 
     // Factory signature
     static std::unique_ptr<Image> create(const std::wstring& type, const wchar_t* filename);
@@ -131,5 +135,8 @@ protected:
 
     int ww = 256;
     int wc = 127;
+    
+    // Load time measurement in milliseconds
+    long long openDurationMs = 0;
 };
 

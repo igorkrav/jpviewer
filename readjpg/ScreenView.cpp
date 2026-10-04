@@ -205,11 +205,17 @@ void ScreenView::renderFrame(const ScreenModel& model)
     if (isValid() && jpeg->is_texture())
     {
         glUseProgram(sh->getShaderProgram());
-        float ww, wc, mpix;
-        sh->SetValuef("ww", ww=jpeg->GetWW());
-        sh->SetValuef("wc", wc=jpeg->GetWC());
-        sh->SetValuef("inverted", jpeg->isBWinverted());
-        sh->SetValuef("max_pixel", mpix = jpeg->getmaxPixValue());
+        float ww, wc, mpix, inverted;
+        sh->SetValuef("ww", ww = jpeg->GetWW());
+        sh->SetValuef("wc", wc = jpeg->GetWC());
+        //sh->SetValuef("inverted", 0); inverted = jpeg->isBWinverted());
+        sh->SetValuef("inverted", inverted = jpeg->isBWinverted());
+
+        if (jpeg->get_precision() == 12) {
+            sh->SetValuef("max_pixel", 0.0625); // 1/16 for 12-bit images
+        }
+        else
+            sh->SetValuef("max_pixel", 1.0f);
 
         glBindTexture(GL_TEXTURE_2D, jpeg->get_texture()->get_texture());
 
@@ -265,4 +271,11 @@ void ScreenView::cleanup()
         window = nullptr;
     }
     glfwTerminate();
+}
+
+void ScreenView::moveWindow(int dx, int dy)
+{
+    int xpos, ypos;
+    glfwGetWindowPos(window, &xpos, &ypos);
+    glfwSetWindowPos(window, xpos + dx, ypos + dy);
 }
