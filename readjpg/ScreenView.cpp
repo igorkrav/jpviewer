@@ -7,15 +7,23 @@
 
 #include <iostream>
 #include "ScreenView.h"
-#include "jpegImage.h"
+#include "DicomImage.h"
+#include "ImageData.h"
 #include "shader.h"
 #include "Texture.h"
 #include "ScreenModel.h"
 #include "ctools.h"
+//#include "strconv.h"
+#include "FontRenderer.h"
 
 // Linked shaders for linux
 #ifdef _MSC_VER
 #include "resource.h"
+
+// font defs
+#define FONT_PATH_ARIAL "C:\\Windows\\Fonts\\arial.ttf"
+#define FONT_PATH "C:\\Windows\\Fonts\\consola.ttf"
+
 #elif defined(__GNUC__)
 
 extern const char _binary_render_fs_start[];
@@ -23,7 +31,11 @@ extern const char _binary_render_fs_end[];
 extern const char _binary_render_vs_start[];
 extern const char _binary_render_vs_end[];
 
+#define FONT_PATH "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 #endif
+
+#define HELP_COLOR (glm::vec3(1.0f, 1.0f, 0.0f))
+GLfloat HELP_BKCOLOR[4] = { 0.18f, 0.07f, 0.0f, 0.5f };
 
 ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName)
     : width(width)
@@ -75,6 +87,7 @@ void ScreenView::initOpenGL()
 
     glfwSetWindowPos(window, xpos, ypos);
     setupShader();
+    setupFont();
 
     is_init = true;
 }
@@ -104,6 +117,21 @@ void ScreenView::setupShader()
     sh->compileShader();
 }
 
+void ScreenView::setupFont()
+{
+    fontRenderer = std::make_unique<FontRenderer>(FONT_PATH, 24.0f);
+    if (!fontRenderer) {
+        std::cerr << "Failed to initialize FontRenderer." << std::endl;
+        return;
+    }
+    setFontProjection();
+}
+
+void ScreenView::setFontProjection()
+{
+    fontRenderer->SetProjection(width, height);
+}
+
 void ScreenView::setupImage(ScreenModel& model)
 {
     const Image* jpeg = model.getCurrentImage();
@@ -130,6 +158,7 @@ void ScreenView::setupImage(ScreenModel& model)
 void ScreenView::updateVertices(const ScreenModel& model)
 {
     glViewport(0, 0, width, height);
+    setFontProjection();
 
     const Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
@@ -147,7 +176,7 @@ void ScreenView::updateVertices(const ScreenModel& model)
         scaley = model.getScale() * windowAspect / imageAspect;
     }
 
-    float vertices[] = {
+    float vertices2[] = {
         -scalex + model.getPositionX(),  scaley + model.getPositionY(),  0.0f, 1.0f,
         -scalex + model.getPositionX(), -scaley + model.getPositionY(),  0.0f, 0.0f,
          scalex + model.getPositionX(), -scaley + model.getPositionY(),  1.0f, 0.0f,
@@ -155,6 +184,15 @@ void ScreenView::updateVertices(const ScreenModel& model)
         -scalex + model.getPositionX(),  scaley + model.getPositionY(),  0.0f, 1.0f,
          scalex + model.getPositionX(), -scaley + model.getPositionY(),  1.0f, 0.0f,
          scalex + model.getPositionX(),  scaley + model.getPositionY(),  1.0f, 1.0f
+    };
+
+    float vertices[] = {
+        -scalex + model.getPositionX(), -scaley + model.getPositionY(),  0.0f, 1.0f,  // top-left
+        -scalex + model.getPositionX(),  scaley + model.getPositionY(),  0.0f, 0.0f,  // bottom-left
+         scalex + model.getPositionX(),  scaley + model.getPositionY(),  1.0f, 0.0f,  // bottom-right
+        -scalex + model.getPositionX(), -scaley + model.getPositionY(),  0.0f, 1.0f,  // top-left
+         scalex + model.getPositionX(),  scaley + model.getPositionY(),  1.0f, 0.0f,  // bottom-right
+         scalex + model.getPositionX(), -scaley + model.getPositionY(),  1.0f, 1.0f   // top-right
     };
 
     if (VAO == static_cast<unsigned int>(-1)) {
@@ -192,7 +230,7 @@ void ScreenView::render(ScreenModel& model)
 
 void ScreenView::renderFrame(const ScreenModel& model)
 {
-    const Image* jpeg = model.getCurrentImage();
+    Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
 
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
@@ -204,6 +242,8 @@ void ScreenView::renderFrame(const ScreenModel& model)
 
     if (isValid() && jpeg->is_texture())
     {
+        bool issigned = false;
+        int ppv = 0;
         glUseProgram(sh->getShaderProgram());
         float ww, wc, mpix, inverted;
         sh->SetValuef("ww", ww = jpeg->GetWW());
@@ -211,11 +251,40 @@ void ScreenView::renderFrame(const ScreenModel& model)
         //sh->SetValuef("inverted", 0); inverted = jpeg->isBWinverted());
         sh->SetValuef("inverted", inverted = jpeg->isBWinverted());
 
-        if (jpeg->get_precision() == 12) {
-            sh->SetValuef("max_pixel", 0.0625); // 1/16 for 12-bit images
+        DicomImage* dcm = dynamic_cast<DicomImage*>(jpeg);
+
+        if (dcm && nullptr != dcm->getImageData()) {
+            auto& data = dcm->getImageData();
+            sh->SetValuef("isSigned", issigned = data->getIsSigned());
+            sh->SetValuei("ppv", ppv = data->GetPaddingValue());
         }
-        else
+        else {
+            sh->SetValuef("isSigned", false);
+            sh->SetValuei("ppv", 0);
+        }
+        
+
+        switch (jpeg->get_precision()) {
+        case 8:
+            sh->SetValuef("max_pixeli", 255);
             sh->SetValuef("max_pixel", 1.0f);
+            break;
+        case 12:
+            //sh->SetValuef("max_pixeli", 4095);
+            sh->SetValuef("max_pixeli", 65535);
+            sh->SetValuef("max_pixel", 0.0625f); // 1/16 for 12-bit images
+            break;
+        case 16:
+            sh->SetValuef("max_pixeli", 65535);
+            sh->SetValuef("max_pixel", 1.0f);
+            break;
+        default:
+            sh->SetValuef("max_pixeli", 65535);
+            sh->SetValuef("max_pixel", 1.0f);
+            break;
+        }
+        sh->SetMatrix2fv("uTransform", model.getStateMatrix().Data());
+
 
         glBindTexture(GL_TEXTURE_2D, jpeg->get_texture()->get_texture());
 
@@ -238,14 +307,44 @@ void ScreenView::renderFrame(const ScreenModel& model)
     else {
         no_image();
     }
+    if (model.isHelpOn()) {
+        drawHelp();
+    }
 
     glfwSwapBuffers(window);
     glfwPollEvents();
 }
 
+void ScreenView::drawHelp()
+{
+    float lineHeight = 1.8f * fontRenderer->GetTextHeight();
+
+    //glViewport(30, 30, width-60, height-60);
+    //glClearColor(HELP_BKCOLOR);
+    glClearBufferfv(GL_COLOR, 0, HELP_BKCOLOR);
+    int er = glGetError();
+    // glClear(GL_COLOR_BUFFER_BIT);
+
+    int i = 0;
+    for(const auto & str : ScreenModel::getHelpText()) {
+        fontRenderer->DrawText(
+            str.data(),
+            10,
+            10 + (i++) * lineHeight,
+            HELP_COLOR);                
+            //glm::vec3(1.0f, 1.0f, 1.0f));
+    }
+    //fontRenderer->DrawText("Unable to load image", width / 2 - 100, height / 2, glm::vec3(1.0f, 0.0f, 0.0f));
+}
+
 void ScreenView::no_image()
 {
     // add a simple placeholder rendering when no image is available
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    fontRenderer->DrawText("Unable to load image",
+        width / 2.f - 100.f,
+        height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
 }
 
 void ScreenView::setWindowTitle(const std::wstring& title)

@@ -65,3 +65,25 @@ DicomImage::DicomImage(const wchar_t* filename)
 {
 }
 
+bool DicomImage::GetIsSigned() const noexcept
+{
+    if (dcm) {
+        auto& data = dcm->getImageData();
+        if (data) {
+            data->getIsSigned();
+        }
+    }
+    return false;
+}
+
+std::unique_ptr<ImageData>& DicomImage::getImageData()
+{
+    if (dcm) {
+        auto& data = dcm->getImageData();
+        if (data) {
+            return data;
+        }
+    }
+
+    return std::make_unique<ImageData>();
+}

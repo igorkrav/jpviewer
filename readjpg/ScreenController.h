@@ -32,6 +32,8 @@ private:
     // Helper methods for key handling
     void handleArrowKey(int key, int mods);
     //void handleZoomKey(int key);
+    void handleHelp();
+
     void fit2width();
     void fit2height();
 

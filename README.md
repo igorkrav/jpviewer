@@ -8,7 +8,7 @@ A high-performance image processing app built with OpenGL and TurboJPEG.
 
 ## Third-Party Libraries & Dependencies
 
-This project relies on the following open-source libraries. We are grateful to the maintainers of these projects for making their software available.
+This project relies on the following open-source libraries. I am grateful to the maintainers of these projects for making their software available.
 
 | Library | Purpose | License | Link |
 | :--- | :--- | :--- | :--- |
@@ -18,6 +18,8 @@ This project relies on the following open-source libraries. We are grateful to t
 | **TurboJPEG** (libjpeg-turbo) | High-speed JPEG image compression and decompression | [BSD-3-Clause / IJG](https://github.com) | [libjpeg-turbo.org](https://libjpeg-turbo.org) |
 | **libjxl** (JPEG XL) | Next-generation image coding system and compression | [BSD-3-Clause](https://github.com) | [jpegxl.info](https://jpegxl.info) |
 | **toml++ v3.4.0** | Header-only TOML configuration file parser for C++17 | [MIT](https://github.com) | [github.com/marzer/tomlplusplus](https://github.com/marzer/tomlplusplus) |
+| **GLM (OpenGL Mathematics)**|Provides header-only 2D/3D math structures (vectors, matrices, transforms) mimicking GLSL specifications; used here for the orthographic projection matrix.|MIT|https://github.com/g-truc/glm|
+| **stb_truetype.h**|Single-file font decoder that parses TrueType (.ttf) files and bakes vector glyphs into a single-channel textures atlas.|Public Domain / MIT Alternative|https://github.com/nothings/stb|
 
 
 ### License Compliance Note

@@ -19,10 +19,10 @@ ImageData::ImageData(DicomTree* tree, int imageCount)
     , comprType(CompressionType::None)
     , planar_confg(0)
     , pixel_repr(0)
-    , samples_per_pixel(0)
-    , bits_allocated(0)
-    , bits_stored(0)
-    , high_bit(0)
+    , samples_per_pixel(1)
+    , bits_allocated(8)
+    , bits_stored(8)
+    , high_bit(7)
     , isBE(false)
     , width (0)
     , height(0)
@@ -30,12 +30,13 @@ ImageData::ImageData(DicomTree* tree, int imageCount)
     , wcenter(127)
     , padding_value(0)
     , value_smallest(0)
-    , value_largest(256)
+    , value_largest(255)
     , isInverted(false)
     , isUsePalette(false)
     , transf_sntx("")
     , photom_intr("")
     , isPlanes(false)
+    , isSigned(false)
 {
     if (imageCount > 0) {
         frames.resize(imageCount);
@@ -213,7 +214,8 @@ std::shared_ptr<ImageFrame> ImageData::CreateJpeg(DicomTree* image, int idx)
             image->data().tagbuffer(),
             image->data().length());
         if (buf != nullptr) {
-            ProcessPPV(buf, jp->get_buffer_size());
+            // will be processed in shader
+            // ProcessPPV(buf, jp->get_buffer_size());
 
             std::unique_ptr<char[]> bufdest = std::make_unique<char[]>(jp->get_buffer_size());
             std::memcpy(bufdest.get(), buf, jp->get_buffer_size());
@@ -242,7 +244,8 @@ std::shared_ptr<ImageFrame> ImageData::CreateRaw(DicomTree* image, int idx)
         if (image->data().isBuffer()) {
             // create ImageFrame here
             std::unique_ptr<char[]> buf = std::make_unique<char[]>(image->data().length());
-            ProcessPPV(image->data().tagbuffer(), image->data().length());
+            // will be processed in shader
+            //ProcessPPV(image->data().tagbuffer(), image->data().length());
             std::memcpy(buf.get(), image->data().tagbuffer(), image->data().length());
             frames[idx] = std::make_shared<ImageFrame>(
                 std::move(buf),

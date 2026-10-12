@@ -21,7 +21,8 @@ public:
     int  open();
 
     // override in derived classes
-    virtual int decode() = 0;
+    virtual int  decode() = 0;
+    virtual bool IsSigned() const { return false; }
 
     //
     void load_texture();
@@ -75,7 +76,11 @@ public:
     {
         if (maxPixValue > 0.0f)
         {
-            float _wc = ((float)wc) / maxPixValue;
+            float maxvalue = (IsSigned()) ?
+                (float)((1 << (precision - 2)) - 1) :
+                (float)((1 << precision) - 1);
+            float _wc = ((float)wc) / maxvalue;
+//            float _wc = ((float)wc) / maxPixValue;
             if (_wc < 1.f)
                 return _wc;
         }
@@ -87,7 +92,12 @@ public:
         if (maxPixValue > 0.0f)
         {
             //GLfloat a_ww = (m_max - m_min) + 1.0f;
-            float _ww = ( (static_cast<float>(ww)) / maxPixValue);
+            float maxvalue = (IsSigned()) ?
+                (float)((1 << (precision - 2)) - 1) :
+                (float)((1 << precision) - 1);
+
+            //float _ww = ( (static_cast<float>(ww)) / maxPixValue);
+            float _ww = ( (static_cast<float>(ww)) / maxvalue);
             if (_ww <= 1.f)
                 return _ww;
         }

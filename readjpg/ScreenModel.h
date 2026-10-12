@@ -12,6 +12,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <queue>
+#include "Matrix2.h"
 
 class Image;
 class file_list;
@@ -30,6 +31,8 @@ public:
     float getAspectRatio() const { return imageAspect; }
     float getWindowAspectRatio() const { return windowAspect; }
 
+    const Matrix2& getStateMatrix() const { return stateMatrix; }
+
     void setScale(float v) { scale = v; }
     
     Image* getCurrentImage() const { return jpeg.get(); }
@@ -46,6 +49,14 @@ public:
 
     void fit2width();
     void fit2height();
+    void switchHelp();
+    void flipVertical();
+    void flipHorizontal();
+    void rotateCounterClockwise90();
+    void rotateClockwise90();
+    void setHelp(bool on = true);
+    void getEffectiveImageDimensions(int& effectiveWidth, int& effectiveHeight) const;
+    bool isHelpOn() const { return isHelp; }
     
     // Navigation
     void nextImage(bool force);
@@ -73,10 +84,39 @@ private:
     float posx;
     float posy;
     float windowAspect;
+    bool  isHelp = false;
+  
     float imageAspect;
     
     int windowWidth;
     int windowHeight;
+
+    inline static constexpr std::string_view helpText[] = {
+    "       Viewer controls:",
+    "Keyboard",
+    " Up, Down, Left, Right - scroll image",
+    " Shift-Up, Shift-Down, Left, Right - scroll image smoothly",
+    " Ctrl-Up    - scroll to image top",
+    " Ctrl-Down  - scroll to image bottom",
+    " Spacebar   - show next image",
+    " Backspace  - show prev image",
+    " W          - fit image to window width",
+    " H          - fit image to window height",
+    " 0          - reload image with default setting",
+    " =/+        - zoom in",
+    " -          - zoom out",
+    " ]          - horizontal flip",
+    " \\          - vertical flip",
+    " R          - rotate clockwise 90 degrees",
+    " L          - rotate counter clockwise 90 degrees",
+    " Esc        - exit",
+    "",
+    "Mouse",
+    " Right      - show next image",
+    " Left       - show prev image",
+    " Scroll     - zoom",
+    " Alt-Up, Alt-Down, Alt-Left, Alt-Right - move window"
+    };
 
     // Resources
     std::unique_ptr<Image> jpeg;
@@ -89,10 +129,16 @@ private:
     std::condition_variable m_cv;
     bool m_running;
     bool image_ready;
+    Matrix2 stateMatrix = Matrix2::Identity();  // Current transformation state
     
     // Internal methods
     void loadJpegThread();
     void scheduleJpeg(int idx);
     void updateImage(int step, bool force);
     void clampPosition();
+
+    public:
+        inline static const decltype(helpText)& getHelpText() {
+            return helpText;
+        }
 };

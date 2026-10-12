@@ -137,6 +137,7 @@ void ScreenModel::reset()
 {
     posy = posx = 0;
     scale = 1.0f;
+    stateMatrix = Matrix2::Identity();
     updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
 }
 
@@ -155,6 +156,16 @@ void ScreenModel::updateViewport(int windowWidth, int windowHeight, int imageWid
     if (imageHeight <= 0.f || imageWidth <= 0.f) return;
     this->windowWidth = windowWidth;
     this->windowHeight = windowHeight;
+
+    float m00 = stateMatrix.Get(0, 0);
+
+    // Check if rotated (m00 close to 0 means 90 or 270 degree rotation)
+    // switch width&height
+    if (fabsf(m00) < 0.5f) {
+        int tmp = imageWidth;
+        imageWidth = imageHeight;
+        imageHeight = tmp;
+    }
 
     imageAspect = (float)imageWidth / (float)imageHeight;
     windowAspect = (float)windowWidth / (float)windowHeight;
@@ -368,5 +379,64 @@ void ScreenModel::fit2height()
         // Pan to top
         setPositionX(0);
         setPositionY(getMaxTop());
+    }
+}
+
+void ScreenModel::switchHelp()
+{
+    isHelp = !isHelp;
+}
+
+void ScreenModel::flipVertical()
+{
+    stateMatrix = Matrix2::FlipVertical() * stateMatrix;
+//    int effWidth, effHeight;
+//    getEffectiveImageDimensions(effWidth, effHeight);
+    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+}
+
+void ScreenModel::flipHorizontal()
+{
+    stateMatrix = Matrix2::FlipHorizontal() * stateMatrix;
+//    int effWidth, effHeight;
+//    getEffectiveImageDimensions(effWidth, effHeight);
+    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+}
+
+void ScreenModel::rotateCounterClockwise90()
+{
+    stateMatrix = Matrix2::RotateCounterClockwise90() * stateMatrix;
+//    int effWidth, effHeight;
+//    getEffectiveImageDimensions(effWidth, effHeight);
+    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+}
+
+void ScreenModel::rotateClockwise90()
+{
+    stateMatrix = Matrix2::RotateClockwise90() * stateMatrix;
+//    int effWidth, effHeight;
+ //   getEffectiveImageDimensions(effWidth, effHeight);
+   updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+}
+
+void ScreenModel::setHelp(bool on)
+{
+    isHelp = on;
+}
+void ScreenModel::getEffectiveImageDimensions(int& effectiveWidth, int& effectiveHeight) const {
+    // Get rotation state from matrix
+    // If matrix[0] is ~0 and matrix[2] is ~±1, we're rotated 90 or 270 degrees
+    float m00 = stateMatrix.Get(0, 0);
+
+    // Check if rotated (m00 close to 0 means 90 or 270 degree rotation)
+    if (fabsf(m00) < 0.5f) {
+        // Rotated 90 or 270 degrees - swap dimensions
+        effectiveWidth = jpeg->get_height();
+        effectiveHeight = jpeg->get_width();
+    }
+    else {
+        // No rotation or 180 degrees - keep original dimensions
+        effectiveWidth = jpeg->get_width();
+        effectiveHeight = jpeg->get_height();
     }
 }

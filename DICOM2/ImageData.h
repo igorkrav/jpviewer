@@ -9,7 +9,30 @@ class DicomTree;
 class ImageData
 {
 public:
-    ImageData() = default;
+    ImageData() 
+        : planar_confg(0)
+        , pixel_repr(0)
+        , samples_per_pixel(1)
+        , bits_allocated(8)
+        , bits_stored(8)
+        , high_bit(7)
+        , width(0)
+        , height(0)
+        , wwidth(256)
+        , wcenter(127)
+        , value_smallest(0)
+        , value_largest(255)
+        , padding_value(0)
+        , isBE(false)
+        , isInverted(false)
+        , isUsePalette(false)
+        , isSigned(false)
+        , isPlanes(false)
+        , imageCount(0)
+        , tree(nullptr)
+        , comprType(CompressionType::None)
+    {
+    }
     ImageData(DicomTree* tree, int imageCount);
 
     int size() const noexcept { return imageCount; }
@@ -22,7 +45,13 @@ public:
     void setPhotom_intr       (const char*  v); //  { photom_intr = v; }
     void setPlanar_confg      (uint32_t     v); //  noexcept { planar_confg = v; }
     void setTransf_sntx       (const char*  v) { transf_sntx = v; }
-    void setPixel_repr        (uint32_t     v) noexcept { pixel_repr = v; }
+    void setPixel_repr        (uint32_t     v) noexcept
+    {
+        pixel_repr = v;
+        if (1 == pixel_repr) {
+            isSigned = true;
+        }
+    }
     void setSamples_per_pixel (uint32_t     v) noexcept { samples_per_pixel = v; }
     void setBits_allocated    (uint32_t     v) noexcept { bits_allocated = v; }
     void setBits_stored       (uint32_t     v) noexcept { bits_stored = v; }
@@ -49,6 +78,8 @@ public:
     uint32_t     GetPaddingValue()      const noexcept { return padding_value; }
     uint32_t     getSmallestVal()       const noexcept { return value_smallest; }
     uint32_t     getLargestVal()        const noexcept { return value_largest; }
+    bool         getIsSigned()          const noexcept { return isSigned; }
+
     // windowing
     uint32_t     getWWidth()             const noexcept
     {
@@ -81,7 +112,7 @@ protected:
     int imageCount;
 
     // image params
-    CompressionType comprType;
+    CompressionType comprType = CompressionType::None;
 
     std::string transf_sntx;
     std::string photom_intr;
@@ -101,6 +132,7 @@ protected:
     bool     isBE;
     bool     isInverted;
     bool     isUsePalette;
+    bool     isSigned;
     bool     isPlanes;  // for color images
                         // false - each pixel has RGB format
                         // true  - separate color planes: RRR..., GGG..., BBB...

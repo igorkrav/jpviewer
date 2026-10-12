@@ -14,6 +14,7 @@
 class jpegImage;
 class shader;
 class ScreenModel;
+class FontRenderer;
 
 class ScreenView
 {
@@ -48,6 +49,7 @@ private:
     int ypos;
     bool is_init;
     GLFWwindow* window;
+    std::unique_ptr<FontRenderer> fontRenderer;
     
     // Graphics resources
     std::unique_ptr<shader> sh;
@@ -57,9 +59,12 @@ private:
     // Initialization
     void initOpenGL();
     void setupShader();
+    void setupFont();
+    void setFontProjection();
     void setupImage(ScreenModel& model);
     void updateVertices(const ScreenModel& model);
     void cleanup();
     void renderFrame(const ScreenModel& model);
+    void drawHelp();
     void no_image();
 };

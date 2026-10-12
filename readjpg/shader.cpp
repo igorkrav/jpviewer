@@ -179,3 +179,20 @@ void shader::SetValuef(const char* name, GLfloat val)
         glUniform1f(uniformLoc, val);
     }
 }
+
+void shader::SetValuei(const char* name, int val)
+{
+    GLint uniformLoc;
+    uniformLoc = glGetUniformLocation(shaderProgram, name);
+
+    if (uniformLoc != -1)
+    {
+        glUniform1i(uniformLoc, val);
+    }
+}
+
+void shader::SetMatrix2fv(const char* name, const GLfloat* val)
+{
+    GLint transformLoc = glGetUniformLocation(shaderProgram, name);
+    glUniformMatrix2fv(transformLoc, 1, GL_FALSE, val);
+}

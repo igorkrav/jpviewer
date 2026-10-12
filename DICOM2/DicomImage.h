@@ -15,10 +15,12 @@ public:
     DicomImage() = default;
     DicomImage(const wchar_t* filename);
 
-protected:
-    std::shared_ptr<ImageFrame> frame(int idx);
+    // DICOM properties
+    bool GetIsSigned() const noexcept;
+    std::unique_ptr<ImageData>& getImageData();
 
 protected:
+    std::shared_ptr<ImageFrame> frame(int idx);
     std::unique_ptr<KParser> dcm;
 };
 

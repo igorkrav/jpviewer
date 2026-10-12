@@ -38,6 +38,8 @@ public:
 
     // parameters
     void SetValuef(const char* name, GLfloat val);
+    void SetValuei(const char* name, int val);
+    void SetMatrix2fv(const char* name, const GLfloat* val);
 
 
 protected:

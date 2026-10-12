@@ -55,7 +55,18 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
     switch (key) {
     case GLFW_KEY_ESCAPE:
         if (action == GLFW_PRESS) {
+            if (model.isHelpOn()) {
+                model.setHelp(false);
+            }
+            else
+            {
             glfwSetWindowShouldClose(view.getWindow(), GLFW_TRUE);
+        }
+        }
+        break;
+    case GLFW_KEY_F1:
+        if (action == GLFW_PRESS) {
+            handleHelp();
         }
         break;
 
@@ -65,6 +76,32 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
     case GLFW_KEY_DOWN:
         if (action == GLFW_PRESS || action == GLFW_REPEAT) {
             handleArrowKey(key, mods);
+        }
+        break;
+
+    case GLFW_KEY_BACKSLASH:
+        if (action == GLFW_PRESS) {
+            // Flip vertically
+            model.flipVertical();
+        }
+        break;
+    case GLFW_KEY_RIGHT_BRACKET:
+        if (action == GLFW_PRESS) {
+            // Flip horizontally
+            model.flipHorizontal();
+        }
+        break;
+
+    case GLFW_KEY_L:
+        if (action == GLFW_PRESS) {
+            // Handle L key press
+            model.rotateCounterClockwise90();
+        }
+        break;
+    case GLFW_KEY_R:
+        if (action == GLFW_PRESS) {
+            // Handle R key press
+            model.rotateClockwise90();
         }
         break;
 
@@ -190,6 +227,11 @@ void ScreenController::handleArrowKey(int key, int mods)
     }
         break;
     }
+}
+
+void ScreenController::handleHelp()
+{
+    model.switchHelp();
 }
 
 void ScreenController::fit2width()
