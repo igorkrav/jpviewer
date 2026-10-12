@@ -3,6 +3,7 @@
 #include "jxlImage.h"
 #include "DicomImage.h"
 #include "jpegImage.h"
+#include "Parser.h"
 
 void InitializeImageLib() {
     // This empty function forces the linker to look at this file,

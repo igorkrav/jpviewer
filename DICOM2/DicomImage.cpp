@@ -1,3 +1,4 @@
+#include <memory.h>
 #include "DicomImage.h"
 #include "Parser.h"
 #include "ImageFrame.h"
@@ -84,6 +85,6 @@ std::unique_ptr<ImageData>& DicomImage::getImageData()
             return data;
         }
     }
-
-    return std::make_unique<ImageData>();
+    static std::unique_ptr<ImageData> empty_ptr;
+    return empty_ptr;
 }

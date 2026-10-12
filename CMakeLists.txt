@@ -76,15 +76,12 @@ add_custom_command(
 # Added "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o" to compile it straight into the rjp binary
 add_executable(rjp
 	readjpg/file_list.cpp
-	readjpg/jpegImage.cpp
 	readjpg/readjpg.cpp
 	readjpg/Screen.cpp
 	readjpg/ScreenController.cpp
 	readjpg/ScreenModel.cpp
 	readjpg/ScreenView.cpp
 	readjpg/shader.cpp
-	readjpg/strconv.cpp
-	readjpg/Texture.cpp
 	readjpg/tomlx.cpp
 	readjpg/FontRenderer.cpp
 	readjpg/Matrix2.cpp
