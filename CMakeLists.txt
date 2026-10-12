@@ -30,16 +30,22 @@ pkg_check_modules(JXL_THREADS REQUIRED IMPORTED_TARGET libjxl_threads)
 # -------------------------------------------------------------------
 add_library(dicom STATIC
 	DICOM2/ctools.cpp
+	DICOM2/DcmDict.cpp
+	DICOM2/DicomImage.cpp
 	DICOM2/DicomTag.cpp
 	DICOM2/DicomTagInit.cpp
 	DICOM2/DicomTree.cpp
+	DICOM2/Image.cpp
 	DICOM2/ImageData.cpp
 	DICOM2/ImageFile.cpp
 	DICOM2/ImageFrame.cpp
+	DICOM2/jpegImage.cpp
+	DICOM2/jxlImage.cpp
+	DICOM2/LibraryInit.cpp
 	DICOM2/memstream.cpp
 	DICOM2/Parser.cpp
-	DICOM2/stdTools.cpp
 	DICOM2/StrMap.cpp
+	DICOM2/Texture.cpp
 	DICOM2/Tree.cpp
 	DICOM2/UnitConvert.cpp
 )
@@ -81,6 +87,8 @@ add_executable(rjp
 	readjpg/strconv.cpp
 	readjpg/Texture.cpp
 	readjpg/tomlx.cpp
+	readjpg/FontRenderer.cpp
+	readjpg/Matrix2.cpp
 	"${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
 	"${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"
 )
