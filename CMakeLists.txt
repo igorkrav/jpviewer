@@ -75,7 +75,6 @@ add_custom_command(
 # -----------------------------------------------------------------------------
 # Added "${CMAKE_CURRENT_BINARY_DIR}/fsshader.o" to compile it straight into the rjp binary
 add_executable(rjp
-	readjpg/DICOMfile.cpp
 	readjpg/file_list.cpp
 	readjpg/jpegImage.cpp
 	readjpg/readjpg.cpp
