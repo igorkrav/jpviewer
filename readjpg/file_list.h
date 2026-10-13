@@ -9,8 +9,45 @@
 #include <vector>
 #include <string>
 #include <filesystem>
+#include "Image.h"
 
-typedef std::vector<std::wstring > StringList;
+class file_item
+{
+public:
+    file_item() = default;
+
+    file_item(const std::wstring& filename, int id)
+        : filename(filename), id(id)
+    {
+    }
+    // Overloading the == operator
+    bool operator==(const file_item& other) const {
+        // Define what makes two students "equal"
+        return (this->filename == other.filename && this->id == other.id);
+    }
+    bool operator==(const std::wstring & name) const {
+        return (this->filename == name);
+    }
+    bool operator==(const int id) const {
+        return (this->id == id);
+    }
+    bool operator<(const file_item& other) const {
+        return this->filename < other.filename;
+    }
+
+    explicit operator std::wstring () const {
+        return filename;
+    }
+
+    const wchar_t* getName() const { return filename.c_str(); }
+    const int getId() const { return id; }
+
+protected:
+    std::wstring filename;
+    int          id;
+};
+
+typedef std::vector<file_item> StringList;
 
 class file_list
 {
@@ -31,38 +68,100 @@ public:
 
     const wchar_t* get_file(int idx) const {
         if (idx < 0 || idx >= files.size()) return nullptr;
-        return files[idx].c_str();
+        return files[idx].getName();
     }
     const wchar_t* get_current() const {
         return get_file(current_index);
     }
     const std::wstring get_file_name(int idx) const {
         if (idx < 0 || idx >= files.size()) return std::wstring();
-        std::filesystem::path filePath = files[idx].c_str();
+        std::filesystem::path filePath = files[idx].getName();
         return filePath.filename().wstring();
+    }
+    int get_id(int idx) const {
+        if (idx < 0 || idx >= files.size()) return -1;
+
+        return files[idx].getId();
     }
     const std::wstring get_current_name() const {
         return get_file_name(current_index);
     }
+    int get_current_id() const {
+        return get_id(current_index);
+    }
     int get_count() const { return static_cast<int>( files.size()); }
+    const int get_current_in() const { return current_index; }
     const int get_current_index() const { return current_index; }
     const int get_total_files() const { return static_cast<int>(files.size()); }
 
     bool next(bool force) {
-        if (current_index < files.size() - 1)
+        int idx = current_index;
+        if (idx < files.size() - 1)
         {
-            current_index++;
-            return true;
+            idx++;
         }
         else {
             if (force && !files.empty()) {
-                current_index = 0; // wrap around to the first file
-                return true;
+                idx = 0; // wrap around to the first file
             }
+            else
+                return false;
         }
+        do {
+            if (!files.size())
+                return false;
+            if (idx >= files.size()) {
+                if (force && !files.empty()) {
+                    idx = 0; // wrap around to the first file
+                }
+                else
+                    return false;
+            }
+            auto type = Image::getFileType(files.at(idx).getName());
+            if (!type.empty()) {
+                current_index = idx;
+                return 1;
+            }
+            files.erase(files.begin() + idx);
+        } while (1);
         return false;
     }
     bool prev(bool force) {
+        int idx = current_index;
+        if (idx > 0)
+        {
+            idx--;
+        }
+        else {
+            if (force && !files.empty()) {
+                idx = static_cast<int>(files.size() - 1); // wrap around to the last file
+            }
+            else
+                return false;
+        }
+        do {
+            if (!files.size())
+                return false;
+            if (idx < 0) {
+                if (force && !files.empty()) {
+                    idx = static_cast<int>(files.size() - 1); // wrap around to the last file
+                }
+                else
+                    return false;
+            }
+            auto type = Image::getFileType(files.at(idx).getName());
+            if (!type.empty()) {
+                current_index = idx;
+                return 1;
+            }
+
+            files.erase(files.begin() + idx);
+            idx--;
+        } while (1);
+        return false;
+    }
+
+    bool prev0(bool force) {
         if (current_index > 0) {
             current_index--;
             return true;

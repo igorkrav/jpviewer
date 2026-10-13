@@ -22,35 +22,38 @@ public:
 
     // override in derived classes
     virtual int  decode() = 0;
-    virtual bool IsSigned() const { return false; }
+    virtual bool IsSigned() const noexcept { return false; }
 
     //
     void load_texture();
     const std::unique_ptr<Texture>& get_texture() const noexcept
     { return tx; }
 
-    int is_ready2load() const {
+    int is_ready2load() const noexcept {
         return
             (get_texture() == nullptr) &&  // texture not loaded yet
             (imgBuf == nullptr) &&         // image buffer not loaded yet
             !filename.empty();             // filename is valid
     }
-    int is_loaded() const { return imgBuf != nullptr; }  // image buffer is loaded
-    int is_texture() const { return tx != nullptr; }     // texture is loaded
-    int get_width() const { return width; }
-    int get_height() const { return height; }
-    int get_depth() const { return depth; }
-    int get_subsamp() const { return subsamp; }
-    int get_channels() const { return channels; }
+    int is_loaded()    const noexcept { return is_decoded; } // imgBuf != nullptr;  // image buffer is ready
+    int is_texture()   const noexcept { return tx != nullptr; }     // texture is loaded
+    int get_width()    const noexcept { return width; }
+    int get_height()   const noexcept { return height; }
+    int get_depth()    const noexcept { return depth; }
+    int get_subsamp()  const noexcept { return subsamp; }
+    int get_channels() const noexcept { return channels; }
     float getmaxPixValue() const noexcept { return maxPixValue; }
-    bool  isBWinverted() const noexcept { return isInverted; }
-    unsigned char* get_buffer() const { return imgBuf; }
-    int get_buffer_size() const { return imgsize; }
-    const std::wstring& get_filename() const { return filename; }
+    bool isBWinverted() const noexcept { return isInverted; }
+    bool get_isNew() const { return isNew; }
+    void set_isNew(bool v) { isNew = v; }
+
+    unsigned char* get_buffer() const noexcept { return imgBuf; }
+    int get_buffer_size() const noexcept { return imgsize; }
+    const std::wstring& get_filename() const noexcept { return filename; }
     const std::wstring get_filename_only() const;
 
-    int get_precision() const { return precision; }
-    void set_precision(int v) {
+    int get_precision() const noexcept { return precision; }
+    void set_precision(int v) noexcept {
         switch (v) {
         case 8:
             maxPixValue = 256.f;
@@ -72,14 +75,14 @@ public:
 
     void free_buffer();
 
-    float GetWC() const
+    float GetWC() const noexcept
     {
         if (maxPixValue > 0.0f)
         {
-            float maxvalue = (IsSigned()) ?
+            const float maxvalue = (IsSigned()) ?
                 (float)((1 << (precision - 2)) - 1) :
                 (float)((1 << precision) - 1);
-            float _wc = ((float)wc) / maxvalue;
+            const float _wc = ((float)wc) / maxvalue;
 //            float _wc = ((float)wc) / maxPixValue;
             if (_wc < 1.f)
                 return _wc;
@@ -92,12 +95,12 @@ public:
         if (maxPixValue > 0.0f)
         {
             //GLfloat a_ww = (m_max - m_min) + 1.0f;
-            float maxvalue = (IsSigned()) ?
+            const float maxvalue = (IsSigned()) ?
                 (float)((1 << (precision - 2)) - 1) :
                 (float)((1 << precision) - 1);
 
             //float _ww = ( (static_cast<float>(ww)) / maxPixValue);
-            float _ww = ( (static_cast<float>(ww)) / maxvalue);
+            const float _ww = ( (static_cast<float>(ww)) / maxvalue);
             if (_ww <= 1.f)
                 return _ww;
         }
@@ -110,7 +113,8 @@ public:
     void setOpenDurationMs(long long ms) noexcept { openDurationMs = ms; }
 
     // Factory signature
-    static std::unique_ptr<Image> create(const std::wstring& type, const wchar_t* filename);
+    static std::unique_ptr<Image> create(const wchar_t* filename, const wchar_t* type = nullptr);
+    static std::wstring getFileType(const wchar_t* filename);
 
     // Registry system details
     using CreatorFunc = std::function<std::unique_ptr<Image>(const wchar_t*)>;
@@ -120,8 +124,9 @@ private:
     static std::unordered_map<std::wstring, CreatorFunc>& getRegistry();
 
 protected:
-    // read file into compressedBuf and set compressedSize
+    // read file from disk into compressedBuf and set compressedSize
     int  load_file();
+    static unsigned char* load_file(const wchar_t* filename, int& size);
     void find_min_max();
 
 protected:
@@ -134,6 +139,7 @@ protected:
     unsigned char* compressedBuf = nullptr;
 
     std::wstring filename;
+    bool is_decoded = false;
     int width = 0;
     int height = 0;
     int subsamp = 0;
@@ -142,6 +148,7 @@ protected:
     int precision = 8;  // 8bit usualy if not stated otherwise
     float maxPixValue = 256.f;
     bool isInverted = false;    // inverted BW
+    bool isNew = true;    // new for rendering
 
     int ww = 256;
     int wc = 127;

@@ -37,6 +37,8 @@ public:
     void setHeight(int v) { height = v; }
 
     void moveWindow(int dx, int dy);
+    
+    void no_image(); // handle no image state
 
     // Title management
     void setWindowTitle(const std::wstring& title);
@@ -66,5 +68,4 @@ private:
     void cleanup();
     void renderFrame(const ScreenModel& model);
     void drawHelp();
-    void no_image();
 };

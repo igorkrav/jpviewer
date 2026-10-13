@@ -14,9 +14,8 @@ jxlImage::jxlImage(const wchar_t* filename)
 
 int jxlImage::decode()
 {
-    decode_jxl();
 
-    return 0;
+    return decode_jxl();
 }
 
 int jxlImage::decode_jxl()
@@ -26,20 +25,20 @@ int jxlImage::decode_jxl()
     auto dec = JxlDecoderMake(nullptr);
     if (!dec) {
         //std::cerr << "JxlDecoderMake failed" << std::endl;
-        return 1;
+        return 0;
     }
 
     // 2. Subscribe to the events we care about (Basic Info & Pixel Full Frames)
     if (JXL_DEC_SUCCESS != JxlDecoderSubscribeEvents(dec.get(), JXL_DEC_BASIC_INFO | JXL_DEC_FULL_IMAGE)) {
         //std::cerr << "JxlDecoderSubscribeEvents failed" << std::endl;
-        return 1;
+        return 0;
     }
 
     // 3. (Optional) Set up multi-threading for faster decoding
     auto runner = JxlResizableParallelRunnerMake(nullptr);
     if (JXL_DEC_SUCCESS != JxlDecoderSetParallelRunner(dec.get(), JxlResizableParallelRunner, runner.get())) {
         //std::cerr << "JxlDecoderSetParallelRunner failed" << std::endl;
-        return 1;
+        return 0;
     }
 
     // Set the input data buffer
@@ -61,17 +60,17 @@ int jxlImage::decode_jxl()
 
         if (status == JXL_DEC_ERROR) {
             // std::cerr << "Decoder error occurred" << std::endl;
-            return 1;
+            return 0;
         }
         else if (status == JXL_DEC_NEED_MORE_INPUT) {
             // std::cerr << "Error: Unexpected end of input file" << std::endl;
-            return 1;
+            return 0;
         }
         else if (status == JXL_DEC_BASIC_INFO) {
             // Retrieve image dimensions
             if (JXL_DEC_SUCCESS != JxlDecoderGetBasicInfo(dec.get(), &info)) {
                 //std::cerr << "JxlDecoderGetBasicInfo failed" << std::endl;
-                return 1;
+                return 0;
             }
             //std::cout << "Image dimensions: " << info.xsize << "x" << info.ysize << std::endl;
 
@@ -83,7 +82,7 @@ int jxlImage::decode_jxl()
             size_t buffer_size;
             if (JXL_DEC_SUCCESS != JxlDecoderImageOutBufferSize(dec.get(), &format, &buffer_size)) {
                 //std::cerr << "JxlDecoderImageOutBufferSize failed" << std::endl;
-                return 1;
+                return 0;
             }
 
             imgBuf = (unsigned char*)malloc(buffer_size);
@@ -92,7 +91,7 @@ int jxlImage::decode_jxl()
             if (JXL_DEC_SUCCESS != JxlDecoderSetImageOutBuffer(
                 dec.get(), &format, imgBuf, buffer_size)) {
                 //std::cerr << "JxlDecoderSetImageOutBuffer failed" << std::endl;
-                return 1;
+                return 0;
             }
         }
         else if (status == JXL_DEC_FULL_IMAGE) {
@@ -112,5 +111,5 @@ int jxlImage::decode_jxl()
     channels = format.num_channels;
     subsamp = 0; // Not applicable for JXL, but set to 0 for consistency
 
-    return 0;
+    return 1;
 }

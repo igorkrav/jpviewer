@@ -15,7 +15,7 @@
 #include <cmath>
 #include <chrono>
 
-static void OpenImage(std::unique_ptr<Image>& img)
+static void OpenImage(std::unique_ptr<Image>& img, int idx = 0)
 {
     if (img && img->is_ready2load()) {
         auto start = std::chrono::high_resolution_clock::now();
@@ -27,7 +27,7 @@ static void OpenImage(std::unique_ptr<Image>& img)
         img->setOpenDurationMs(duration.count());
         
         // Log the result
-        std::wcout << L"Image open time: " << img->getOpenDurationMs() << L" ms" << std::endl;
+        std::wcout << L"Image " << idx << " open time : " << img->getOpenDurationMs() << L" ms" << std::endl;
     }
 }
 
@@ -40,25 +40,28 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     , windowHeight(windowHeight)
     , windowAspect(1.0f)
     , imageAspect(1.0f)
-    , jpeg(nullptr)
-    , files(nullptr)
     , m_running(true)
     , image_ready(false)
 {
-    files = std::make_unique<file_list>();
-    files->load_from_directory(directory);
 
-    if (files->get_count() > 0) {
-        std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
-        jpeg = Image::create(ext, files->get_current());
-        //    std::make_unique<jpegImage>(files->get_current());
-        if (jpeg && jpeg->is_ready2load()) {
-            OpenImage(jpeg);
-        }
-    }
+    //files = std::make_unique<file_list>();
+    //files->load_from_directory(directory);
+    storage = std::make_unique<Storage>();
+
+    //if (files->get_count() > 0) {
+    //    //std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
+    //    int idx = files->get_current_index();
+    //    jpeg = Image::create(files->get_current());
+    //    //    std::make_unique<jpegImage>(files->get_current());
+    //    if (jpeg && jpeg->is_ready2load()) {
+    //        OpenImage(jpeg, idx);
+    //    }
+    //}
 
     // Start background loading thread
     loadingThread = std::thread(&ScreenModel::loadJpegThread, this);
+
+    Notify(StorageWorkItem::open, true, directory);
 }
 
 ScreenModel::~ScreenModel()
@@ -73,18 +76,35 @@ void ScreenModel::shutdown()
     if (loadingThread.joinable()) {
         loadingThread.join();
     }
-    if (jpeg) jpeg->free_buffer();
-    if (files) files.reset();
+}
+
+void ScreenModel::Notify(StorageWorkItem::Commands cmd, bool flag, const wchar_t* text)
+{
+    std::lock_guard<std::mutex> lock(cacheMutex);
+    storageQueue.push(StorageWorkItem( cmd, flag, text));
+    m_cv.notify_one();
+}
+
+void ScreenModel::checkImage()
+{
+    if (storage->getImage() == nullptr) return;
+    if (storage->getImage()->get_isNew()) {
+        reset();
+        storage->getImage()->set_isNew(false);
+        image_ready = false;
+    }
+
+
 }
 
 int ScreenModel::getImageCount() const
 {
-    return files ? files->get_total_files() : 0;
+    return storage ? storage->getImageCount() : 0;
 }
 
 int ScreenModel::getCurrentImageIndex() const
 {
-    return files ? files->get_current_index() : -1;
+    return storage ? storage->getCurrentImageIndex() : -1;
 }
 
 bool ScreenModel::zoomIn()
@@ -135,20 +155,35 @@ void ScreenModel::setPositionX(float x)
 
 void ScreenModel::reset()
 {
+    if (storage->getImage() == nullptr) return;
     posy = posx = 0;
     scale = 1.0f;
     stateMatrix = Matrix2::Identity();
-    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+    updateViewport(
+        windowWidth,
+        windowHeight, 
+        storage->getImage()->get_width(),
+        storage->getImage()->get_height());
 }
 
 void ScreenModel::nextImage(bool force)
 {
-    updateImage(1, force);
+    Notify(StorageWorkItem::next, force, L"");
 }
 
 void ScreenModel::previousImage(bool force)
 {
-    updateImage(-1, force);
+    Notify(StorageWorkItem::prev, force, L"");
+}
+
+void ScreenModel::updateViewport()
+{
+    if (storage->getImage() == nullptr) return;
+    updateViewport(
+        windowWidth,
+        windowHeight,
+        storage->getImage()->get_width(),
+        storage->getImage()->get_height());
 }
 
 void ScreenModel::updateViewport(int windowWidth, int windowHeight, int imageWidth, int imageHeight)
@@ -205,8 +240,8 @@ float ScreenModel::getMaxRight() const
 
 float ScreenModel::getMaxTop() const
 {
-    if (jpeg == nullptr) return 0.f;
-    float h = jpeg->get_height() * scale0;
+    if (storage->getImage() == nullptr) return 0.f;
+    float h = storage->getImage()->get_height() * scale0;
     auto mt = (1.f - (h * scale) / windowHeight);
     if (mt < 0.f) return mt;
 
@@ -215,8 +250,8 @@ float ScreenModel::getMaxTop() const
 
 float ScreenModel::getMaxBottom() const
 {
-    if (jpeg == nullptr) return 0.f;
-    float h = jpeg->get_height() * scale0;
+    if (storage->getImage() == nullptr) return 0.f;
+    float h = storage->getImage()->get_height() * scale0;
     auto mt = (h * scale) / windowHeight - 1.f;
     if (mt > 0.f) return mt;
 
@@ -228,111 +263,61 @@ void ScreenModel::loadJpegThread()
     while (true) {
         {
             std::unique_lock<std::mutex> lk(cacheMutex);
-            m_cv.wait(lk);
-
+            if (storageQueue.empty()) {
+                m_cv.wait(lk);
+            }
             // Check if the thread should exit
             if (!m_running) return;
 
-            // Load jpeg images in the cache
-            for (auto& [idx, jpegPtr] : jpegCache) {
+            while (!storageQueue.empty()) {
+
+                StorageWorkItem item = storageQueue.front();
+                storageQueue.pop();
+                if (!storage->Process(item))
+                    return;
                 if (!m_running) return;
-                if (jpegPtr && jpegPtr->is_ready2load()) {
-                    OpenImage(jpegPtr);
-                }
             }
+
+
+            // Load jpeg images in the cache
+//            for (auto& [idx, jpegPtr] : jpegCache) {
+//                if (!m_running) return;
+//                if (jpegPtr && jpegPtr->is_ready2load()) {
+//// DEBUG
+////std::this_thread::sleep_for(std::chrono::seconds(200));
+//                    OpenImage(jpegPtr, idx);
+//
+//                }
+//            }
         }
     }
-}
-
-void ScreenModel::updateImage(int step, bool force)
-{
-    if (!files) return;
-
-    int idx = files->get_current_index();
-    int idx_next = idx + step;
-    //if (idx_next < 0 || idx_next >= files->get_total_files()) return;
-
-    // Update current index
-    if (step > 0) {
-        files->next(force);
-    }
-    else {
-        files->prev(force);
-    }
-
-    // Check if the current image is already in the cache
-    {
-        std::lock_guard<std::mutex> lock(cacheMutex);
-        jpegCache.try_emplace(idx, std::move(jpeg));
-
-        auto it = jpegCache.find(idx_next);
-        if (it != jpegCache.end()) {
-            jpeg = std::move(it->second);
-            jpegCache.erase(it);
-        }
-        else {
-            std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
-            jpeg = Image::create(ext, files->get_current());
-            OpenImage(jpeg);
-            jpeg->open();
-        }
-    }
-    image_ready = false;
-
-    // Reset position when loading new image
-    posx = posy = 0;
-    scale = 1.0f;
-
-    if (jpeg && (jpeg->is_loaded() || jpeg->is_texture())) {
-        updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
-    }
-
-    // Manage cache size
-    {
-        std::unique_lock<std::mutex> lk(cacheMutex);
-        if (jpegCache.size() > 5) {
-            std::queue<int> keysToRemove;
-            for (const auto& [cacheIdx, jpegPtr] : jpegCache) {
-                if (std::abs(files->get_current_index() - cacheIdx) > 2) {
-                    keysToRemove.push(cacheIdx);
-                }
-            }
-            while (!keysToRemove.empty()) {
-                jpegCache.erase(keysToRemove.front());
-                keysToRemove.pop();
-            }
-        }
-    }
-
-    // Preload the next image
-    scheduleJpeg(idx_next + step);
 }
 
 void ScreenModel::scheduleJpeg(int idx)
 {
-    if (!files || idx < 0 || idx >= files->get_total_files()) return;
+    //if (!files || idx < 0 || idx >= files->get_total_files()) return;
 
-    bool notify = false;
-    {
-        std::lock_guard<std::mutex> lock(cacheMutex);
-        auto it = jpegCache.find(idx);
+    //bool notify = false;
+    //{
+    //    std::lock_guard<std::mutex> lock(cacheMutex);
+    //    auto it = jpegCache.find(idx);
 
-        if (it == jpegCache.end()) {
-            std::wstring ext = std::filesystem::path(files->get_file(idx)).extension().wstring();
-            jpegCache.try_emplace(idx, Image::create(ext, files->get_file(idx)));
-            notify = true;
-        }
-    }
+    //    if (it == jpegCache.end()) {
+    //        //std::wstring ext = std::filesystem::path(files->get_file(idx)).extension().wstring();
+    //        jpegCache.try_emplace(idx, Image::create(files->get_file(idx)));
+    //        notify = true;
+    //    }
+    //}
 
-    if (notify) {
-        std::lock_guard<std::mutex> lock(cacheMutex);
-        m_cv.notify_one();
-    }
+    //if (notify) {
+    //    std::lock_guard<std::mutex> lock(cacheMutex);
+    //    m_cv.notify_one();
+    //}
 }
 
 void ScreenModel::clampPosition()
 {
-    if (jpeg == nullptr) return;
+    if (storage->getImage() == nullptr) return;
 
     float scalex = scale;
     float scaley = scale;
@@ -389,34 +374,54 @@ void ScreenModel::switchHelp()
 
 void ScreenModel::flipVertical()
 {
+    if (!storage->getImage()) return;
     stateMatrix = Matrix2::FlipVertical() * stateMatrix;
 //    int effWidth, effHeight;
 //    getEffectiveImageDimensions(effWidth, effHeight);
-    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+    updateViewport(
+        windowWidth, 
+        windowHeight,
+        storage->getImage()->get_width(),
+        storage->getImage()->get_height());
 }
 
 void ScreenModel::flipHorizontal()
 {
+    if (!storage->getImage()) return;
     stateMatrix = Matrix2::FlipHorizontal() * stateMatrix;
 //    int effWidth, effHeight;
 //    getEffectiveImageDimensions(effWidth, effHeight);
-    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+    updateViewport(
+        windowWidth,
+        windowHeight,
+        storage->getImage()->get_width(),
+        storage->getImage()->get_height());
 }
 
 void ScreenModel::rotateCounterClockwise90()
 {
+    if (!storage->getImage()) return;
     stateMatrix = Matrix2::RotateCounterClockwise90() * stateMatrix;
 //    int effWidth, effHeight;
 //    getEffectiveImageDimensions(effWidth, effHeight);
-    updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+    updateViewport(
+        windowWidth,
+        windowHeight,
+        storage->getImage()->get_width(),
+        storage->getImage()->get_height());
 }
 
 void ScreenModel::rotateClockwise90()
 {
+    if (!storage->getImage()) return;
     stateMatrix = Matrix2::RotateClockwise90() * stateMatrix;
 //    int effWidth, effHeight;
  //   getEffectiveImageDimensions(effWidth, effHeight);
-   updateViewport(windowWidth, windowHeight, jpeg->get_width(), jpeg->get_height());
+    updateViewport(
+        windowWidth,
+        windowHeight,
+        storage->getImage()->get_width(),
+        storage->getImage()->get_height());
 }
 
 void ScreenModel::setHelp(bool on)
@@ -424,6 +429,7 @@ void ScreenModel::setHelp(bool on)
     isHelp = on;
 }
 void ScreenModel::getEffectiveImageDimensions(int& effectiveWidth, int& effectiveHeight) const {
+    if (!storage->getImage()) return;
     // Get rotation state from matrix
     // If matrix[0] is ~0 and matrix[2] is ~±1, we're rotated 90 or 270 degrees
     float m00 = stateMatrix.Get(0, 0);
@@ -431,12 +437,12 @@ void ScreenModel::getEffectiveImageDimensions(int& effectiveWidth, int& effectiv
     // Check if rotated (m00 close to 0 means 90 or 270 degree rotation)
     if (fabsf(m00) < 0.5f) {
         // Rotated 90 or 270 degrees - swap dimensions
-        effectiveWidth = jpeg->get_height();
-        effectiveHeight = jpeg->get_width();
+        effectiveWidth = storage->getImage()->get_height();
+        effectiveHeight = storage->getImage()->get_width();
     }
     else {
         // No rotation or 180 degrees - keep original dimensions
-        effectiveWidth = jpeg->get_width();
-        effectiveHeight = jpeg->get_height();
+        effectiveWidth = storage->getImage()->get_width();
+        effectiveHeight = storage->getImage()->get_height();
     }
 }

@@ -311,8 +311,8 @@ void ScreenView::renderFrame(const ScreenModel& model)
         drawHelp();
     }
 
-    glfwSwapBuffers(window);
-    glfwPollEvents();
+    //glfwSwapBuffers(window);
+    //glfwPollEvents();
 }
 
 void ScreenView::drawHelp()
@@ -342,7 +342,7 @@ void ScreenView::no_image()
     // add a simple placeholder rendering when no image is available
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
-    fontRenderer->DrawText("Unable to load image",
+    fontRenderer->DrawText("Loading image...", //"Unable to load image",
         width / 2.f - 100.f,
         height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
 }

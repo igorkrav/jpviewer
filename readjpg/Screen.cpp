@@ -52,10 +52,12 @@ bool Screen::isOk() const
 
 void Screen::run()
 {
-    if (!isInitialized()) return;
+//    if (!isInitialized()) return;
 
     const auto* jpeg = model->getCurrentImage();
-    if (!jpeg || !jpeg->is_loaded()) return;
+    if (!jpeg || !jpeg->is_loaded())// return;
+    { }
+    else
 
     // Setup initial viewport
     model->updateViewport(view->getWidth(), view->getHeight(), 
@@ -76,15 +78,17 @@ void Screen::onFrame()
 {
     // Render current frame
     if (isOk()) {
+        model->checkImage();
         view->render(*model);
     }
     else {
         // Fallback if not ready
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glfwSwapBuffers(view->getWindow());
+        //glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        //glClear(GL_COLOR_BUFFER_BIT);
+        view->no_image();
     }
 
+    glfwSwapBuffers(view->getWindow());
     // Poll input events (Controller will handle them)
     glfwPollEvents();
 }

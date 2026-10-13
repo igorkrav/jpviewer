@@ -49,6 +49,41 @@ int Image::load_file()
     return 1;
 }
 
+unsigned char* Image::load_file(const wchar_t* filename, int& size)
+{
+    std::filesystem::path filePath(filename);
+    std::ifstream file(filePath, std::ios::binary | std::ios::ate);
+
+    if (!file.is_open()) {
+        return nullptr;
+    }
+
+    // Get the current position (which is the end of the file, yielding the size)
+    int fsize = static_cast<int> (file.tellg());
+    if (size <= 0) {        // if size wasn't requested - read entire file
+        size = fsize;
+    }
+    else {                  // file is smaller than asked 
+        if (size >= fsize) {
+            return nullptr;
+        }
+    }
+
+    // Seek back to the beginning to start reading
+    file.seekg(0, std::ios::beg);
+
+    // Allocate a vector buffer of the exact required size
+    unsigned char* buf = new unsigned char[size];
+
+    // Read the contents as a continuous block of raw bytes
+    if (!file.read(static_cast<char*>(static_cast<void*>(buf)), size)) {
+        delete[] buf;
+        return nullptr;
+    }
+
+    return buf;
+}
+
 void Image::load_texture()
 {
     if (tx == nullptr) {
@@ -89,6 +124,8 @@ int Image::open()
 
     result = decode();
 
+    is_decoded = 1 == result;
+
     return result;
 }
 
@@ -103,7 +140,8 @@ bool Image::registerType(const std::wstring& type, CreatorFunc creator) {
     return true;
 }
 
-std::unique_ptr<Image> Image::create(const std::wstring& type, const wchar_t* filename) {
+std::unique_ptr<Image> Image::create(const wchar_t* filename, const wchar_t * _type) {
+    const std::wstring& type = getFileType(filename);
     auto& registry = getRegistry();
     auto it = registry.find(to_lowercase(type));
     if (it != registry.end()) {
@@ -111,6 +149,49 @@ std::unique_ptr<Image> Image::create(const std::wstring& type, const wchar_t* fi
     }
     //throw std::invalid_argument(L"Unknown Image type: " + type);
     return nullptr;
+}
+
+std::wstring Image::getFileType(const wchar_t* filename)
+{
+    // read first 132 bytes
+    int sz = 132;
+    unsigned char* buf = load_file(filename, sz);
+    if (!buf)
+        return std::wstring();
+
+    std::wstring res(L"");
+
+    const int b0 = buf[0] & 255, b1 = buf[1] & 255, b2 = buf[2] & 255, b3 = buf[3] & 255;
+
+    const int bj1 = (b0 << 24) + (b1 << 16) + (b2 << 8) + b3;
+    const int bj2 = (buf[4] & 0xff << 24) + (buf[5] & 0xff << 16) + (buf[6] & 0xff << 8) + buf[7] & 0xff;
+
+
+    // JPEG
+    if (b0 == 255 && b1 == 216 && b2 == 255)
+        res = L".jpeg";
+    else
+    if (b0 == 255 && b1 == 10)
+        res = L".jxl";
+    else
+    // DICOM ("DICM" at offset 128)
+    if (buf[128] == 68 && buf[129] == 73 && buf[130] == 67 && buf[131] == 77)
+        res = L".dcm";
+    else
+    // ACR/NEMA with first tag = (00008,00xx)
+    if (b0 == 8 && b1 == 0 && b3 == 0)
+        res = L".dcm";
+    else
+        // jxl - 00 00 00 0C 4A 58 4C 20 0D 0A 87 0A
+    if (
+        buf[0] == 0 && buf[1] == 0 && buf[2] == 0 && buf[3] == 0xc &&
+        buf[4] == 0x4a && buf[5] == 0x58 && buf[6] == 0x4c && buf[7] == 0x20 &&
+        buf[8] == 0xd && buf[9] == 0xa && buf[10] == 0x87 && buf[11] == 0xa
+        )
+        res = L".jxl";
+
+    delete[] buf;
+    return res;
 }
 
 void Image::find_min_max()

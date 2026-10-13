@@ -13,6 +13,7 @@
 #include <condition_variable>
 #include <queue>
 #include "Matrix2.h"
+#include "Storage.h"
 
 class Image;
 class file_list;
@@ -33,9 +34,13 @@ public:
 
     const Matrix2& getStateMatrix() const { return stateMatrix; }
 
+    void checkImage();
     void setScale(float v) { scale = v; }
     
-    Image* getCurrentImage() const { return jpeg.get(); }
+    Image* getCurrentImage() const {
+        if (storage->getImage() == nullptr) return nullptr;
+        return storage->getImage().get();
+    }
     int getImageCount() const;
     int getCurrentImageIndex() const;
 
@@ -63,6 +68,7 @@ public:
     void previousImage(bool force);
     
     // Viewport management
+    void updateViewport();
     void updateViewport(int windowWidth, int windowHeight, int imageWidth, int imageHeight);
     float getMaxLeft() const;
     float getMaxRight() const;
@@ -76,6 +82,11 @@ public:
     // Threading control
     bool isRunning() const { return m_running; }
     void shutdown();
+
+protected:
+    void Notify(StorageWorkItem::Commands cmd,
+        bool flag, const wchar_t* text);
+    std::unique_ptr<Image>& jpeg() { return storage->getImage(); }
 
 private:
     // Display state
@@ -119,9 +130,12 @@ private:
     };
 
     // Resources
-    std::unique_ptr<Image> jpeg;
-    std::unique_ptr<file_list> files;
-    std::map<int, std::unique_ptr<Image>> jpegCache;
+    std::unique_ptr<Storage> storage;
+    //std::unique_ptr<Image> jpeg;
+    //std::unique_ptr<file_list> files;
+    //std::map<int, std::unique_ptr<Image>> jpegCache;
+    std::queue<StorageWorkItem> storageQueue;
+
     
     // Threading
     std::thread loadingThread;

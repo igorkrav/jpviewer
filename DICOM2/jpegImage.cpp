@@ -79,7 +79,7 @@ int jpegImage::decode()
         return 1;
     }
 
-    return 1;
+    return 0;
 }
 
 unsigned char* jpegImage::decompress_jpeg(
