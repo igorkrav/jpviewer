@@ -102,6 +102,8 @@ target_link_directories(rjp PRIVATE
     "/opt/libjpeg-turbo/lib"
 )
 
+target_compile_options(dicom PRIVATE -Wno-multichar)
+
 target_link_directories(dicom PRIVATE 
     "/opt/libjpeg-turbo/lib64"
     "/opt/libjpeg-turbo/lib"
