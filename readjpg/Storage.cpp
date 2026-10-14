@@ -18,8 +18,8 @@ bool Storage::Load()
 bool Storage::Update(int step, bool force)
 {
     if (!files) return false;
-    // DEBUG
-    std::cout << "  2: update: " << step << "\n";
+// DEBUG
+//    std::cout << "  2: update: " << step << "\n";
 
     int idx = files->get_current_index();
     int cur_id = files->get_current_id();
@@ -35,7 +35,7 @@ bool Storage::Update(int step, bool force)
     else
         updated = true;
 // DEBUG
-std::cout << "  2: found next\n";
+//std::cout << "  2: found next\n";
 
     updated = (idx >= 0);
 
@@ -52,7 +52,7 @@ std::cout << "  2: found next\n";
         if (jpeg)
             jpeg.reset();
 // DEBUG
-std::cout << "  2: jpeg reset\n";
+//std::cout << "  2: jpeg reset\n";
     }
 
     auto it = jpegCache.find(id_next);
@@ -61,19 +61,19 @@ std::cout << "  2: jpeg reset\n";
         jpeg = std::move(it->second);
         jpegCache.erase(it);
         state = loaded;
-        // DEBUG
-std::cout << "  2: jpeg restored from cache\n";
+// DEBUG
+//std::cout << "  2: jpeg restored from cache\n";
     }
     else {
 // DEBUG
-std::cout << "  2: jpeg creating new\n";
+//std::cout << "  2: jpeg creating new\n";
         std::unique_ptr<Image> tmp = Image::create(files->get_current());
         if (tmp != nullptr) {
             tmp->open();
             jpeg = std::move(tmp);
             state = loaded;
-            // DEBUG
-std::cout << "  2: jpeg assigned\n";
+// DEBUG
+//std::cout << "  2: jpeg assigned\n";
         }
         else {
             state = noimage;
@@ -83,7 +83,7 @@ std::cout << "  2: jpeg assigned\n";
     // Manage cache size
     if (jpegCache.size() > 5) {
 // DEBUG
-std::cout << "  2: cleaning cache\n";
+//std::cout << "  2: cleaning cache\n";
 
         std::queue<int> keysToRemove;
         for (const auto& [cacheIdx, jpegPtr] : jpegCache) {
@@ -106,7 +106,7 @@ std::cout << "  2: cleaning cache\n";
 bool Storage::Preload(int step)
 {
 // DEBUG
-std::cout << "  2: preloading next\n";
+//std::cout << "  2: preloading next\n";
 
     int idx = -1;
     if (step > 0)
@@ -116,7 +116,7 @@ std::cout << "  2: preloading next\n";
 
     if (!files || idx < 0 || idx >= files->get_total_files()) {
 // DEBUG
-std::cout << "  2: next not found\n";
+//std::cout << "  2: next not found\n";
         return false;
     }
 
@@ -130,13 +130,13 @@ std::cout << "  2: next not found\n";
             img->open();
             jpegCache.try_emplace(id, std::move(img));
 // DEBUG
-std::cout << "  2: next added to cache\n";
+//std::cout << "  2: next added to cache\n";
             return true;
         }
     }
     else {
 // DEBUG
-std::cout << "  2: next in cache already\n";
+//std::cout << "  2: next in cache already\n";
     }
     return false;
 }
@@ -178,4 +178,14 @@ int Storage::getImageCount() const
 int Storage::getCurrentImageIndex() const
 {
     return files ? files->get_current_index() : -1;
+}
+
+bool Storage::next(bool enforce)
+{
+    if (!files) return false;
+
+    files->next(enforce);
+}
+bool Storage::prev(bool enforce) {
+
 }

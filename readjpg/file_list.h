@@ -39,6 +39,7 @@ public:
         return filename;
     }
 
+    std::shared_ptr<Image>& getImage() { return jpeg; }
     const wchar_t* getName() const { return filename.c_str(); }
     const int getId() const { return id; }
     const wchar_t* getType()

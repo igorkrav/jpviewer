@@ -14,8 +14,9 @@
 #include <queue>
 #include "Matrix2.h"
 #include "Storage.h"
+#include "Image.h"
 
-class Image;
+//class Image;
 class file_list;
 
 class ScreenModel
@@ -45,15 +46,24 @@ public:
     int getCurrentImageIndex() const;
     bool isNoImage() const {
         if (!storage) return true;
-        return Storage::noimage == storage->getState();
+        if (!storage->getImage()) return true;
+        return storage->getImage()->is_noimage();
     }
     bool isLoading() const {
         if (!storage) return false;
-        return Storage::loading == storage->getState();
+        if (!storage->getImage()) return false;
+        // image created in storage
+        return true;
     }
     bool isLoaded() const {
+        if (!storage) return true;
+        if (!storage->getImage()) return true;
+        return storage->getImage()->is_loaded();
+    }
+    bool isError() const {
         if (!storage) return false;
-        return Storage::loaded == storage->getState();
+        if (!storage->getImage()) return false;
+        return storage->getImage()->is_error();
     }
 
     // Camera operations
@@ -98,7 +108,7 @@ public:
 protected:
     void Notify(StorageWorkItem::Commands cmd,
         bool flag, const wchar_t* text, int step);
-    std::unique_ptr<Image>& jpeg() { return storage->getImage(); }
+    std::shared_ptr<Image>& jpeg() { return storage->getImage(); }
 
 private:
     // Display state
@@ -143,9 +153,6 @@ private:
 
     // Resources
     std::unique_ptr<Storage> storage;
-    //std::unique_ptr<Image> jpeg;
-    //std::unique_ptr<file_list> files;
-    //std::map<int, std::unique_ptr<Image>> jpegCache;
     std::vector<StorageWorkItem> storageQueue;
     
     // Threading

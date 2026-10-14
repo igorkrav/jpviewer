@@ -10,8 +10,10 @@ class Image
 public:
     Image() = default;
     Image(const wchar_t* filename, bool delay_load = false);
-    virtual ~Image() noexcept
+    virtual ~Image()
     {
+        if (compressedBuf)
+            free(compressedBuf);
         free_buffer();
         if (tx) {
             tx.reset();
@@ -29,13 +31,22 @@ public:
     const std::unique_ptr<Texture>& get_texture() const noexcept
     { return tx; }
 
+    bool is_noimage() const noexcept {
+        return
+            (get_texture() == nullptr) &&  // texture not loaded yet
+            (imgBuf == nullptr);           // image buffer not loaded yet
+    }
     int is_ready2load() const noexcept {
         return
             (get_texture() == nullptr) &&  // texture not loaded yet
             (imgBuf == nullptr) &&         // image buffer not loaded yet
             !filename.empty();             // filename is valid
     }
-    int is_loaded()    const noexcept { return is_decoded; } // imgBuf != nullptr;  // image buffer is ready
+    // Image object state
+    bool is_error() const noexcept { return isError; }
+    void set_isNew(bool v) noexcept { isNew = v; }
+    bool is_new() const noexcept { return isNew; }  // image reloaded
+    int is_loaded()    const noexcept { return is_decoded; } // image RGBA buffer is ready
     int is_texture()   const noexcept { return tx != nullptr; }     // texture is loaded
     int get_width()    const noexcept { return width; }
     int get_height()   const noexcept { return height; }
@@ -44,8 +55,6 @@ public:
     int get_channels() const noexcept { return channels; }
     float getmaxPixValue() const noexcept { return maxPixValue; }
     bool isBWinverted() const noexcept { return isInverted; }
-    bool get_isNew() const { return isNew; }
-    void set_isNew(bool v) { isNew = v; }
 
     unsigned char* get_buffer() const noexcept { return imgBuf; }
     int get_buffer_size() const noexcept { return imgsize; }
@@ -151,6 +160,7 @@ protected:
     float maxPixValue = 256.f;
     bool isInverted = false;    // inverted BW
     bool isNew = true;    // new for rendering
+    bool isError = false;    // error when tried to open
     std::wstring    fileType = L"";
 
     int ww = 256;

@@ -88,7 +88,7 @@ void ScreenModel::Notify(StorageWorkItem::Commands cmd, bool flag, const wchar_t
 void ScreenModel::checkImage()
 {
     if (storage->getImage() == nullptr) return;
-    if (storage->getImage()->get_isNew()) {
+    if (storage->getImage()->is_new()) {
         reset();
         storage->getImage()->set_isNew(false);
         image_ready = false;
@@ -167,13 +167,19 @@ void ScreenModel::reset()
 void ScreenModel::nextImage(bool force)
 {
 // DEBUG
-    std::cout << "Notify\n";
+//    std::cout << "Notify\n";
 
+    // switch storage here
+
+    // submit loading if it's not there
     Notify(StorageWorkItem::update, force, L"", 1);
 }
 
 void ScreenModel::previousImage(bool force)
 {
+    // switch storage here
+
+    // submit loading if it's not there
     Notify(StorageWorkItem::update, force, L"", -1);
 }
 
@@ -273,7 +279,7 @@ void ScreenModel::loadJpegThread()
                 if (!m_running) return;
             }
 // DEBUG
-std::cout << "  2: start processing\n";
+//std::cout << "  2: start processing\n";
             int step = 0;
             bool flag = false;
             while (1) {
