@@ -47,6 +47,7 @@ ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t*
     , sh(nullptr)
     , VBO(static_cast<unsigned int>(-1))
     , VAO(static_cast<unsigned int>(-1))
+    , isFullscreen(false)
 {
     initOpenGL();
 }
@@ -347,6 +348,16 @@ void ScreenView::no_image()
         height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
 }
 
+void ScreenView::showMessage(const char* txt)
+{
+    // add a simple placeholder rendering when no image is available
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    fontRenderer->DrawText(txt, //"Unable to load image",
+        width / 2.f - 100.f,
+        height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+}
+
 void ScreenView::setWindowTitle(const std::wstring& title)
 {
     if (window) {
@@ -377,4 +388,29 @@ void ScreenView::moveWindow(int dx, int dy)
     int xpos, ypos;
     glfwGetWindowPos(window, &xpos, &ypos);
     glfwSetWindowPos(window, xpos + dx, ypos + dy);
+}
+
+void ScreenView::switchFullscreen()
+{
+    if (isFullscreen) {
+        // Switch back to windowed mode
+        glfwSetWindowMonitor(window, NULL, xpos, ypos, windowedWidth, windowedHeight, GLFW_DONT_CARE);
+        width = windowedWidth;
+        height = windowedHeight;
+        isFullscreen = false;
+    }
+    else {
+        // Switch to fullscreen
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+
+        // Store current windowed position and size before switching
+        glfwGetWindowPos(window, &xpos, &ypos);
+        glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
+
+        glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+        width = mode->width;
+        height = mode->height;
+        isFullscreen = true;
+    }
 }

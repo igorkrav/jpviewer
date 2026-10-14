@@ -41,9 +41,24 @@ public:
 
     const wchar_t* getName() const { return filename.c_str(); }
     const int getId() const { return id; }
+    const wchar_t* getType()
+    {
+        if (type == L"none")
+            return nullptr;
+        if (type.empty()) {
+            type = Image::getFileType(filename.c_str());
+            if (type.empty()) {
+                type = L"none";
+                return nullptr;
+            }
+        }
+
+        return type.c_str();
+    }
 
 protected:
     std::wstring filename;
+    std::wstring type;
     int          id;
 };
 
@@ -93,8 +108,14 @@ public:
     const int get_current_in() const { return current_index; }
     const int get_current_index() const { return current_index; }
     const int get_total_files() const { return static_cast<int>(files.size()); }
+    void  set_current_index(int v)
+    {
+        if (v >= 0 && v < files.size()) {
+            current_index = v;
+        }
+    }
 
-    bool next(bool force) {
+    int next(bool force) {
         int idx = current_index;
         if (idx < files.size() - 1)
         {
@@ -105,28 +126,28 @@ public:
                 idx = 0; // wrap around to the first file
             }
             else
-                return false;
+                return -1;
         }
         do {
             if (!files.size())
-                return false;
+                return -1;
             if (idx >= files.size()) {
                 if (force && !files.empty()) {
                     idx = 0; // wrap around to the first file
                 }
                 else
-                    return false;
+                    return -1;
             }
-            auto type = Image::getFileType(files.at(idx).getName());
-            if (!type.empty()) {
-                current_index = idx;
-                return 1;
+            auto type = files.at(idx).getType();
+            if (type) {
+                //current_index = idx;
+                return idx;
             }
             files.erase(files.begin() + idx);
         } while (1);
-        return false;
+        return -1;
     }
-    bool prev(bool force) {
+    int prev(bool force) {
         int idx = current_index;
         if (idx > 0)
         {
@@ -137,42 +158,28 @@ public:
                 idx = static_cast<int>(files.size() - 1); // wrap around to the last file
             }
             else
-                return false;
+                return -1;
         }
         do {
             if (!files.size())
-                return false;
+                return -1;
             if (idx < 0) {
                 if (force && !files.empty()) {
                     idx = static_cast<int>(files.size() - 1); // wrap around to the last file
                 }
                 else
-                    return false;
+                    return -1;
             }
-            auto type = Image::getFileType(files.at(idx).getName());
-            if (!type.empty()) {
-                current_index = idx;
-                return 1;
+            auto type = files.at(idx).getType();
+            if (type) {
+                //current_index = idx;
+                return idx;
             }
 
             files.erase(files.begin() + idx);
             idx--;
         } while (1);
-        return false;
-    }
-
-    bool prev0(bool force) {
-        if (current_index > 0) {
-            current_index--;
-            return true;
-        }
-        else {
-            if (force && !files.empty()) {
-                current_index = static_cast<int>(files.size() - 1); // wrap around to the last file
-                return true;
-            }
-        }
-        return false;
+        return -1;
     }
 
 protected:

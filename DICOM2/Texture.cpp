@@ -14,9 +14,9 @@ Texture::Texture(int width, int height, int channels, unsigned char* data, int p
     , channels(channels)
     , texture(-1)
     , precision(precision)
-, format(GL_RGBA)
-, internalFormat(GL_RGBA)
-, dataType(GL_UNSIGNED_BYTE)
+    , format(GL_RGBA)
+    , internalFormat(GL_RGBA)
+    , dataType(GL_UNSIGNED_BYTE)
 {
     update(width, height, data);
 }

@@ -194,6 +194,13 @@ std::wstring Image::getFileType(const wchar_t* filename)
     return res;
 }
 
+std::wstring Image::getFileType()
+{
+    if (fileType.empty())
+        fileType = getFileType(filename.c_str());
+    return fileType;
+}
+
 void Image::find_min_max()
 {
     int max = 0;

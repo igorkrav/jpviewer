@@ -53,7 +53,7 @@ bool file_list::load_from_directory(const wchar_t* directory)
     files.clear();
     for (const auto& entry : fs::directory_iterator(dirPath)) {
         if (entry.is_regular_file()) {
-            std::wstring ext = entry.path().extension().wstring();
+            //std::wstring ext = entry.path().extension().wstring();
             //if (
             //    iequalsW(ext, L".dcm") ||
             //    iequalsW(ext, L".img") ||

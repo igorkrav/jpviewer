@@ -40,13 +40,19 @@ public:
     
     void no_image(); // handle no image state
 
+    void showMessage(const char* txt);
+
     // Title management
     void setWindowTitle(const std::wstring& title);
+    void switchFullscreen();
 
 private:
     // Window state
+    bool isFullscreen = false;  // Track fullscreen state
     int width;
     int height;
+    int windowedWidth;   // Store windowed mode dimensions
+    int windowedHeight;
     int xpos;
     int ypos;
     bool is_init;

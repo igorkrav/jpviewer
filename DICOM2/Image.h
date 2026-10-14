@@ -116,6 +116,8 @@ public:
     static std::unique_ptr<Image> create(const wchar_t* filename, const wchar_t* type = nullptr);
     static std::wstring getFileType(const wchar_t* filename);
 
+    std::wstring getFileType();
+
     // Registry system details
     using CreatorFunc = std::function<std::unique_ptr<Image>(const wchar_t*)>;
     static bool registerType(const std::wstring& type, CreatorFunc creator);
@@ -149,6 +151,7 @@ protected:
     float maxPixValue = 256.f;
     bool isInverted = false;    // inverted BW
     bool isNew = true;    // new for rendering
+    std::wstring    fileType = L"";
 
     int ww = 256;
     int wc = 127;

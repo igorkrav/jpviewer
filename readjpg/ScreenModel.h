@@ -43,6 +43,18 @@ public:
     }
     int getImageCount() const;
     int getCurrentImageIndex() const;
+    bool isNoImage() const {
+        if (!storage) return true;
+        return Storage::noimage == storage->getState();
+    }
+    bool isLoading() const {
+        if (!storage) return false;
+        return Storage::loading == storage->getState();
+    }
+    bool isLoaded() const {
+        if (!storage) return false;
+        return Storage::loaded == storage->getState();
+    }
 
     // Camera operations
     bool zoomIn();
@@ -85,7 +97,7 @@ public:
 
 protected:
     void Notify(StorageWorkItem::Commands cmd,
-        bool flag, const wchar_t* text);
+        bool flag, const wchar_t* text, int step);
     std::unique_ptr<Image>& jpeg() { return storage->getImage(); }
 
 private:
@@ -134,8 +146,7 @@ private:
     //std::unique_ptr<Image> jpeg;
     //std::unique_ptr<file_list> files;
     //std::map<int, std::unique_ptr<Image>> jpegCache;
-    std::queue<StorageWorkItem> storageQueue;
-
+    std::vector<StorageWorkItem> storageQueue;
     
     // Threading
     std::thread loadingThread;
@@ -147,8 +158,6 @@ private:
     
     // Internal methods
     void loadJpegThread();
-    void scheduleJpeg(int idx);
-    void updateImage(int step, bool force);
     void clampPosition();
 
     public:

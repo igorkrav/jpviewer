@@ -13,6 +13,7 @@
 #include "ScreenView.h"
 #include "ScreenController.h"
 #include "jpegImage.h"
+#include <iostream>
 
 Screen::Screen(int width, int height, int xpos, int ypos, const wchar_t* name)
 {
@@ -76,21 +77,32 @@ void Screen::mainLoop()
 
 void Screen::onFrame()
 {
+// DEBUG
+//std::cout << "1: start frame\n";
+
     // Render current frame
-    if (isOk()) {
-        model->checkImage();
-        view->render(*model);
+    if (model->isLoaded()) {
+        if (isOk()) {
+            model->checkImage();
+            view->render(*model);
+        }
+        else {
+            // Fallback if not ready
+            //glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+            //glClear(GL_COLOR_BUFFER_BIT);
+            view->no_image();
+        }
     }
-    else {
-        // Fallback if not ready
-        //glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        //glClear(GL_COLOR_BUFFER_BIT);
-        view->no_image();
-    }
+    else if (model->isLoading())
+        view->showMessage("Loading image...");
+    else
+        view->showMessage("Unable to load image");
 
     glfwSwapBuffers(view->getWindow());
     // Poll input events (Controller will handle them)
     glfwPollEvents();
+// DEBUG
+//std::cout << "1: end frame\n";
 }
 
 bool Screen::shouldClose() const

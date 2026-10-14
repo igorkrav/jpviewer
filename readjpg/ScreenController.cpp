@@ -64,6 +64,11 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
         }
         }
         break;
+    case GLFW_KEY_F:  // Ctrl+F - toggle fullscreen
+        if (action == GLFW_PRESS && (mods & GLFW_MOD_CONTROL)) {
+            view.switchFullscreen();
+        }
+        break;
     case GLFW_KEY_F1:
         if (action == GLFW_PRESS) {
             handleHelp();

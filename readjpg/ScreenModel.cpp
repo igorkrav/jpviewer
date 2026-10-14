@@ -61,7 +61,7 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     // Start background loading thread
     loadingThread = std::thread(&ScreenModel::loadJpegThread, this);
 
-    Notify(StorageWorkItem::open, true, directory);
+    Notify(StorageWorkItem::open, true, directory, 0);
 }
 
 ScreenModel::~ScreenModel()
@@ -78,10 +78,10 @@ void ScreenModel::shutdown()
     }
 }
 
-void ScreenModel::Notify(StorageWorkItem::Commands cmd, bool flag, const wchar_t* text)
+void ScreenModel::Notify(StorageWorkItem::Commands cmd, bool flag, const wchar_t* text, int step)
 {
     std::lock_guard<std::mutex> lock(cacheMutex);
-    storageQueue.push(StorageWorkItem( cmd, flag, text));
+    storageQueue.push_back(StorageWorkItem( cmd, flag, text, step));
     m_cv.notify_one();
 }
 
@@ -93,8 +93,6 @@ void ScreenModel::checkImage()
         storage->getImage()->set_isNew(false);
         image_ready = false;
     }
-
-
 }
 
 int ScreenModel::getImageCount() const
@@ -168,12 +166,15 @@ void ScreenModel::reset()
 
 void ScreenModel::nextImage(bool force)
 {
-    Notify(StorageWorkItem::next, force, L"");
+// DEBUG
+    std::cout << "Notify\n";
+
+    Notify(StorageWorkItem::update, force, L"", 1);
 }
 
 void ScreenModel::previousImage(bool force)
 {
-    Notify(StorageWorkItem::prev, force, L"");
+    Notify(StorageWorkItem::update, force, L"", -1);
 }
 
 void ScreenModel::updateViewport()
@@ -262,57 +263,65 @@ void ScreenModel::loadJpegThread()
 {
     while (true) {
         {
-            std::unique_lock<std::mutex> lk(cacheMutex);
-            if (storageQueue.empty()) {
-                m_cv.wait(lk);
-            }
-            // Check if the thread should exit
             if (!m_running) return;
-
-            while (!storageQueue.empty()) {
-
-                StorageWorkItem item = storageQueue.front();
-                storageQueue.pop();
-                if (!storage->Process(item))
-                    return;
+            {
+                std::unique_lock<std::mutex> lk(cacheMutex);
+                if (storageQueue.empty()) {
+                    m_cv.wait(lk);
+                }
+                // Check if the thread should exit
                 if (!m_running) return;
             }
+// DEBUG
+std::cout << "  2: start processing\n";
+            int step = 0;
+            bool flag = false;
+            while (1) {
+                bool process = false;
+                StorageWorkItem item;
+                {
+                    std::unique_lock<std::mutex> lk(cacheMutex);
 
+                    if (storageQueue.empty()) break;
+                    item = storageQueue.front();
+                    if (item.getCommand() == StorageWorkItem::update) {
+                        step += item.getStep();
+                        flag |= item.getFlag();
+                    }
+                    else
+                        process = true;
+                    storageQueue.erase(storageQueue.begin());
+                }
 
-            // Load jpeg images in the cache
-//            for (auto& [idx, jpegPtr] : jpegCache) {
-//                if (!m_running) return;
-//                if (jpegPtr && jpegPtr->is_ready2load()) {
-//// DEBUG
+                if (process) {
+                    if (step != 0) {
+                        StorageWorkItem it1(
+                            StorageWorkItem::update,
+                            flag,
+                            L"",
+                            step);
+                        storage->Process(it1);
+                        step = 0;
+                    }
+                    if (!storage->Process(item)) {
+                        return;
+                    }
+                }
+                if (!m_running) return;
+            }
+            if (step != 0) {
+                StorageWorkItem it1(
+                    StorageWorkItem::update,
+                    flag,
+                    L"",
+                    step);
+                storage->Process(it1);
+                step = 0;
+            }
+            //// DEBUG
 ////std::this_thread::sleep_for(std::chrono::seconds(200));
-//                    OpenImage(jpegPtr, idx);
-//
-//                }
-//            }
         }
     }
-}
-
-void ScreenModel::scheduleJpeg(int idx)
-{
-    //if (!files || idx < 0 || idx >= files->get_total_files()) return;
-
-    //bool notify = false;
-    //{
-    //    std::lock_guard<std::mutex> lock(cacheMutex);
-    //    auto it = jpegCache.find(idx);
-
-    //    if (it == jpegCache.end()) {
-    //        //std::wstring ext = std::filesystem::path(files->get_file(idx)).extension().wstring();
-    //        jpegCache.try_emplace(idx, Image::create(files->get_file(idx)));
-    //        notify = true;
-    //    }
-    //}
-
-    //if (notify) {
-    //    std::lock_guard<std::mutex> lock(cacheMutex);
-    //    m_cv.notify_one();
-    //}
 }
 
 void ScreenModel::clampPosition()
