@@ -61,8 +61,8 @@ protected:
     std::wstring path;
 
     std::unique_ptr<file_list> files;
-    std::map<int, std::unique_ptr<Image>> jpegCache;
-    std::unique_ptr<Image> jpeg;    // current image
+    //std::map<int, std::unique_ptr<Image>> jpegCache;
+    std::shared_ptr<Image> jpeg;    // current image
     State state = loading;
 
 public:

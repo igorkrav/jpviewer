@@ -60,6 +60,7 @@ protected:
     std::wstring filename;
     std::wstring type;
     int          id;
+    std::shared_ptr<Image> jpeg;    // current image
 };
 
 typedef std::vector<file_item> StringList;
