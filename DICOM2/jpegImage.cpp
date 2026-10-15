@@ -81,6 +81,7 @@ int jpegImage::decode()
         return 1;
     }
 
+    isError = true;
     return 0;
 }
 
@@ -165,6 +166,8 @@ unsigned char* jpegImage::decompress_jpeg(
 
     if (res) {
         delete[] imgBuf;
+        imgBuf = nullptr;
+        imgsize = 0;
     }
 
     return imgBuf;

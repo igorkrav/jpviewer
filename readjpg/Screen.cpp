@@ -99,10 +99,10 @@ void Screen::onFrame()
             view->no_image();
         }
     }
-    else if (model->isLoading())
-        view->showMessage("Loading image...");
-    else
+    else if (model->isError())
         view->showMessage("Unable to load image");
+    else
+        view->showMessage("Loading image...");
 
     glfwSwapBuffers(view->getWindow());
     // Poll input events (Controller will handle them)

@@ -131,7 +131,13 @@ int Image::open()
     compressedBuf = nullptr;
     compressedSize = 0;
 
-    is_decoded = 1 == result;
+    if (1 == result) {
+        is_decoded = true;
+    }
+    else
+    {
+        isError = true;
+    }
 
     return result;
 }
