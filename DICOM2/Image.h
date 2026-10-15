@@ -7,9 +7,12 @@
 
 class Image
 {
-public:
+protected:
+    // make constructor protected to create the object via class factory only
     Image() = default;
     Image(const wchar_t* filename, bool delay_load = false);
+
+public:
     virtual ~Image()
     {
         if (compressedBuf)
@@ -19,6 +22,8 @@ public:
             tx.reset();
         }
     }
+
+    virtual const wchar_t* getType() const = 0;
 
     int  open();
 
@@ -44,8 +49,6 @@ public:
     }
     // Image object state
     bool is_error() const noexcept { return isError; }
-    void set_isNew(bool v) noexcept { isNew = v; }
-    bool is_new() const noexcept { return isNew; }  // image reloaded
     int is_loaded()    const noexcept { return is_decoded; } // image RGBA buffer is ready
     int is_texture()   const noexcept { return tx != nullptr; }     // texture is loaded
     int get_width()    const noexcept { return width; }
@@ -122,13 +125,13 @@ public:
     void setOpenDurationMs(long long ms) noexcept { openDurationMs = ms; }
 
     // Factory signature
-    static std::unique_ptr<Image> create(const wchar_t* filename, const wchar_t* type = nullptr);
+    static std::shared_ptr<Image> create(const wchar_t* filename, const wchar_t* type = nullptr);
     static std::wstring getFileType(const wchar_t* filename);
 
     std::wstring getFileType();
 
     // Registry system details
-    using CreatorFunc = std::function<std::unique_ptr<Image>(const wchar_t*)>;
+    using CreatorFunc = std::function<std::shared_ptr<Image>(const wchar_t*)>;
     static bool registerType(const std::wstring& type, CreatorFunc creator);
 
 private:
@@ -159,7 +162,6 @@ protected:
     int precision = 8;  // 8bit usualy if not stated otherwise
     float maxPixValue = 256.f;
     bool isInverted = false;    // inverted BW
-    bool isNew = true;    // new for rendering
     bool isError = false;    // error when tried to open
     std::wstring    fileType = L"";
 

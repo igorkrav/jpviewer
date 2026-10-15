@@ -28,6 +28,8 @@ Screen::Screen(int width, int height, int xpos, int ypos, const wchar_t* name)
 
 Screen::~Screen()
 {
+    if (view)
+        view->HideWindow();
     // Cleanup in reverse order of initialization
     controller.reset();
     model->shutdown();
@@ -81,6 +83,10 @@ void Screen::onFrame()
 //std::cout << "1: start frame\n";
 
     // Render current frame
+    if (!model->isNoImage()) {
+        view->CheckWndTitle(*model);
+
+    }
     if (model->isLoaded()) {
         if (isOk()) {
             model->checkImage();

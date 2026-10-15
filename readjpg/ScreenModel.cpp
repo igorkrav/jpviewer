@@ -46,7 +46,7 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
 
     //files = std::make_unique<file_list>();
     //files->load_from_directory(directory);
-    storage = std::make_unique<Storage>();
+    storage = std::make_unique<Storage>(directory);
 
     //if (files->get_count() > 0) {
     //    //std::wstring ext = std::filesystem::path(files->get_current()).extension().wstring();
@@ -57,6 +57,21 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     //        OpenImage(jpeg, idx);
     //    }
     //}
+
+    // enforce read image before reading dir
+    //*
+    std::shared_ptr<Image> img = Image::create(directory);
+    if (!img) {
+        ;
+    }
+    else
+    {
+
+        if (img->open()) {
+            storage->setCurrentImage(img);
+        }
+    }
+    //*/
 
     // Start background loading thread
     loadingThread = std::thread(&ScreenModel::loadJpegThread, this);
@@ -88,9 +103,11 @@ void ScreenModel::Notify(StorageWorkItem::Commands cmd, bool flag, const wchar_t
 void ScreenModel::checkImage()
 {
     if (storage->getImage() == nullptr) return;
-    if (storage->getImage()->is_new()) {
+
+    // update view when inage was changed
+    if (is_updated()) {
         reset();
-        storage->getImage()->set_isNew(false);
+        mark_old();
         image_ready = false;
     }
 }
@@ -170,17 +187,31 @@ void ScreenModel::nextImage(bool force)
 //    std::cout << "Notify\n";
 
     // switch storage here
+    if (storage->next(force)) {
+        mark_updated();
+
+        // schedule to check the next image
+        Notify(StorageWorkItem::update, true, L"", 1);
+    }
 
     // submit loading if it's not there
-    Notify(StorageWorkItem::update, force, L"", 1);
+    if (isNoImage())
+        Notify(StorageWorkItem::update, force, L"", 0);
 }
 
 void ScreenModel::previousImage(bool force)
 {
     // switch storage here
+    if (storage->prev(force)) {
+        mark_updated();
+        // schedule to check the prev image
+        Notify(StorageWorkItem::update, true, L"", -1);
+    }
 
     // submit loading if it's not there
-    Notify(StorageWorkItem::update, force, L"", -1);
+    // submit loading if it's not there
+    if (isNoImage())
+        Notify(StorageWorkItem::update, force, L"", 0);
 }
 
 void ScreenModel::updateViewport()
@@ -269,18 +300,19 @@ void ScreenModel::loadJpegThread()
 {
     while (true) {
         {
-            if (!m_running) return;
+            if (!m_running)
+                return;
             {
                 std::unique_lock<std::mutex> lk(cacheMutex);
                 if (storageQueue.empty()) {
                     m_cv.wait(lk);
                 }
                 // Check if the thread should exit
-                if (!m_running) return;
+                if (!m_running)
+                    return;
             }
-// DEBUG
-//std::cout << "  2: start processing\n";
-            int step = 0;
+            // DEBUG
+            //std::cout << "  2: start processing\n";
             bool flag = false;
             while (1) {
                 bool process = false;
@@ -290,43 +322,17 @@ void ScreenModel::loadJpegThread()
 
                     if (storageQueue.empty()) break;
                     item = storageQueue.front();
-                    if (item.getCommand() == StorageWorkItem::update) {
-                        step += item.getStep();
-                        flag |= item.getFlag();
-                    }
-                    else
-                        process = true;
                     storageQueue.erase(storageQueue.begin());
                 }
 
-                if (process) {
-                    if (step != 0) {
-                        StorageWorkItem it1(
-                            StorageWorkItem::update,
-                            flag,
-                            L"",
-                            step);
-                        storage->Process(it1);
-                        step = 0;
-                    }
-                    if (!storage->Process(item)) {
-                        return;
-                    }
+                if (!storage->Process(item)) {
+                    return;
                 }
                 if (!m_running) return;
             }
-            if (step != 0) {
-                StorageWorkItem it1(
-                    StorageWorkItem::update,
-                    flag,
-                    L"",
-                    step);
-                storage->Process(it1);
-                step = 0;
-            }
+        }
             //// DEBUG
 ////std::this_thread::sleep_for(std::chrono::seconds(200));
-        }
     }
 }
 

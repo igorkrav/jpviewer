@@ -23,6 +23,8 @@
 #include "Texture.h"
 //#include <ImageFile.h>
 
+const wchar_t jpegImage::imageType[] = L".jpeg";
+
  // MAGIC STEP: Self-registration via a global static variable.
  // This executes before main() runs, registering the "jpeg" keyword.
 static bool jpgRegistered = Image::registerType(L".jpeg", [](const wchar_t* filename) {

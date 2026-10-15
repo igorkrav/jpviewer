@@ -20,6 +20,10 @@ public:
         : filename(filename), id(id)
     {
     }
+
+    // create image if it wasn't created
+    // return shared_ptr to Image
+    std::shared_ptr<Image> create_image();
     // Overloading the == operator
     bool operator==(const file_item& other) const {
         // Define what makes two students "equal"
@@ -39,19 +43,38 @@ public:
         return filename;
     }
 
-    std::shared_ptr<Image>& getImage() { return jpeg; }
+    void set_image(std::shared_ptr<Image>& img) {
+        jpeg = img;
+        type = img->getType();
+    }
+
+    bool is_image() const {
+        if (!jpeg) return false;
+        //if (nullptr == jpeg) return false;
+        return          true;
+    }
+    std::shared_ptr<Image> getImage() { return jpeg; }
     const wchar_t* getName() const { return filename.c_str(); }
     const int getId() const { return id; }
     const wchar_t* getType()
     {
         if (type == L"none")
             return nullptr;
-        if (type.empty()) {
-            type = Image::getFileType(filename.c_str());
-            if (type.empty()) {
-                type = L"none";
-                return nullptr;
+        if (!type.empty()) {
+            return type.c_str();
+        }
+
+        if (jpeg) {
+            type = jpeg->getType();
+            if (!type.empty()) {
+                return type.c_str();
             }
+        }
+
+        type = Image::getFileType(filename.c_str());
+        if (type.empty()) {
+            type = L"none";
+            return nullptr;
         }
 
         return type.c_str();
@@ -60,7 +83,7 @@ public:
 protected:
     std::wstring filename;
     std::wstring type;
-    int          id;
+    int          id = -1;
     std::shared_ptr<Image> jpeg;    // current image
 };
 
@@ -69,7 +92,10 @@ typedef std::vector<file_item> StringList;
 class file_list
 {
 public:
-    file_list() : current_index(0) {}
+    file_list()
+        : current_index(0)
+//        , current_image()
+    {}
     virtual ~file_list() {
         //if (files) {
         //    for (int i = 0; i < count; ++i) {
@@ -83,6 +109,8 @@ public:
     bool is_last() const { return current_index >= files.size() - 1; }
     bool is_first() const { return current_index <= 0; }
 
+    std::shared_ptr<Image> create_image(int idx);
+
     const wchar_t* get_file(int idx) const {
         if (idx < 0 || idx >= files.size()) return nullptr;
         return files[idx].getName();
@@ -90,6 +118,22 @@ public:
     const wchar_t* get_current() const {
         return get_file(current_index);
     }
+    void set_current_image(std::shared_ptr<Image>& img) {
+        current_image = img;
+        current_index = 99;
+        //return get_image(get_current_index());
+    }
+
+    std::shared_ptr<Image> get_current_image() {
+        return current_image;
+        //return get_image(get_current_index());
+    }
+    std::shared_ptr<Image> get_image(int idx) {
+        static const std::shared_ptr<Image> empty_ptr;
+        if (idx < 0 || idx >= files.size()) return empty_ptr;
+        return files[idx].getImage();
+    }
+
     const std::wstring get_file_name(int idx) const {
         if (idx < 0 || idx >= files.size()) return std::wstring();
         std::filesystem::path filePath = files[idx].getName();
@@ -114,10 +158,54 @@ public:
     {
         if (v >= 0 && v < files.size()) {
             current_index = v;
+            current_image = files[v].getImage();
         }
     }
 
-    int next(bool force) {
+    int get_next(bool force) {
+        if (current_index < files.size() - 1)
+        {
+            return current_index + 1;
+        }
+        if (force) {
+            return 0;
+        }
+        return current_index;
+    }
+
+    bool next(bool force) {
+        int idx = get_next(force);
+        if (current_index != idx)
+        {
+            current_index = idx;
+            current_image = files[idx].getImage();
+            return true;
+        }
+        return false;
+    }
+
+    bool prev(bool force) {
+        int idx = get_prev(force);
+        if (current_index != idx)
+        {
+            current_index = idx;
+            current_image = files[idx].getImage();
+            return true;
+        }
+        return false;
+    }
+
+    int get_prev(bool force) {
+        if (current_index > 0) {
+            return current_index - 1;
+        }
+        if (force && files.size() > 1) {
+            return (int) files.size() - 1;
+        }
+        return current_index;
+    }
+
+    int find_next(bool force) {
         int idx = current_index;
         if (idx < files.size() - 1)
         {
@@ -140,16 +228,23 @@ public:
                 else
                     return -1;
             }
+            if (files.at(idx).is_image()) {
+                return idx;
+            }
             auto type = files.at(idx).getType();
             if (type) {
                 //current_index = idx;
                 return idx;
             }
             files.erase(files.begin() + idx);
+            if (idx < current_index) {
+                if (current_index > 0)
+                    current_index--;
+            }
         } while (1);
         return -1;
     }
-    int prev(bool force) {
+    int find_prev(bool force) {
         int idx = current_index;
         if (idx > 0)
         {
@@ -172,6 +267,9 @@ public:
                 else
                     return -1;
             }
+            if (files.at(idx).is_image()) {
+                return idx;
+            }
             auto type = files.at(idx).getType();
             if (type) {
                 //current_index = idx;
@@ -179,6 +277,12 @@ public:
             }
 
             files.erase(files.begin() + idx);
+
+            // for testing
+            if (idx < current_index) {
+                if (current_index > 0)
+                    current_index--;
+            }
             idx--;
         } while (1);
         return -1;
@@ -188,4 +292,5 @@ protected:
     std::wstring m_path;
     StringList files;
     int current_index = 0;
+    std::shared_ptr<Image> current_image;
 };

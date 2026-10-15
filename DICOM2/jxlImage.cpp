@@ -6,6 +6,7 @@
 //    return std::make_unique<jxlImage>(filename);
 //    });
 
+const wchar_t jxlImage::imageType[] = L".jxl";
 
 jxlImage::jxlImage(const wchar_t* filename)
     : Image(filename)
@@ -85,6 +86,7 @@ int jxlImage::decode_jxl()
                 return 0;
             }
 
+            imgsize = buffer_size;
             imgBuf = (unsigned char*)malloc(buffer_size);
 
             // Hand the memory block over to the decoder

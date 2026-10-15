@@ -23,12 +23,18 @@ public:
     virtual ~jpegImage();
 
     int decode() override;
+    const wchar_t* getType() const noexcept override
+    {
+        return (const wchar_t*) imageType;
+    }
 
     unsigned char* decompress_jpeg(
         const unsigned char* jpegBuf,
         unsigned long jpegSize);
 
 protected:
+    static const wchar_t imageType[];
+
 public:
 
 };

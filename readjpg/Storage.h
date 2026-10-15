@@ -40,7 +40,9 @@ public:
     Storage(const std::wstring& path);
     bool Process(StorageWorkItem& item);
 
-    std::shared_ptr<Image>& getImage() { return jpeg; }
+    std::shared_ptr<Image> createImage(int idx);
+    std::shared_ptr<Image> getImage();
+    void setCurrentImage(std::shared_ptr<Image>& image);
     int getImageCount() const;
     int getCurrentImageIndex() const;
     bool next(bool enforce);
@@ -49,15 +51,13 @@ public:
 protected:
     bool Load();
     void Open(const wchar_t* name);
-    bool Update(int step, bool enforce);
-    bool Preload(int step);
+    //bool Update(int step, bool enforce);
+    bool Load(int step);
 
 protected:
     std::wstring path;
 
     std::unique_ptr<file_list> files;
-    std::shared_ptr<Image> jpeg;    // current image
-
-public:
+    //std::shared_ptr<Image> jpeg;    // current image
 };
 

@@ -10,6 +10,10 @@ class DicomImage :
 {
     // Inherited via Image
     int decode() override;
+    const wchar_t* getType() const noexcept override
+    {
+        return (const wchar_t*)imageType;
+    }
 public:
 
     DicomImage() = default;
@@ -22,5 +26,6 @@ public:
 protected:
     std::shared_ptr<ImageFrame> frame(int idx);
     std::unique_ptr<KParser> dcm;
+    static const wchar_t imageType[];
 };
 

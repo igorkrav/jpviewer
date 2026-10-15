@@ -143,17 +143,7 @@ void ScreenView::setupImage(ScreenModel& model)
         const_cast<Image*>(jpeg)->load_texture();
     }
 
-    if (!model.isImageReady())
-    {
-        auto name = jpeg->get_filename_only();
-        wchar_t title_buffer[256];
-        swprintf(title_buffer, 256, L"%d/%d %ls",
-            model.getCurrentImageIndex() + 1, model.getImageCount(),
-            name.c_str());
-
-        setWindowTitle(title_buffer);
-        model.setImageReady(true);
-    }
+    CheckWndTitle(model);
 }
 
 void ScreenView::updateVertices(const ScreenModel& model)
@@ -214,6 +204,21 @@ void ScreenView::updateVertices(const ScreenModel& model)
     glEnableVertexAttribArray(1);
 }
 
+void ScreenView::CheckWndTitle(ScreenModel& model)
+{
+    if (!model.isImageReady())
+    {
+        auto name = model.getCurrentImage()->get_filename_only();
+        wchar_t title_buffer[256];
+        swprintf(title_buffer, 256, L"%d/%d %ls",
+            model.getCurrentImageIndex() + 1, model.getImageCount(),
+            name.c_str());
+
+        setWindowTitle(title_buffer);
+        model.setImageReady(true);
+    }
+
+}
 void ScreenView::render(ScreenModel& model)
 {
     setupImage(model);

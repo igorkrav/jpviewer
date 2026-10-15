@@ -6,6 +6,7 @@
  */
 
 #include "file_list.h"
+#include <memory>
 #include <string>
 #include <iostream>
 #include <cstring>
@@ -69,6 +70,11 @@ bool file_list::load_from_directory(const wchar_t* directory)
         // std::wcout << entry.path().wstring().c_str() << std::endl;
     }
 
+    if (files.empty()) {
+        current_index = -1;
+        return false;
+    }
+
     std::sort(files.begin(), files.end());
 
     if (!name.empty()) {
@@ -78,11 +84,41 @@ bool file_list::load_from_directory(const wchar_t* directory)
         if (it != files.end()) {
             // 3. Subtract vec.begin() to get the 0-based index
             current_index = static_cast<int>( it - files.begin());
+            if (current_image) {
+                it->set_image(current_image);
+            }
+            else
+            {
+                it->create_image();
+            }
+            current_image = it->getImage();
         }
     }
     else {
         current_index = 0;
+        current_image = files.begin()->getImage();
+    }
+
+    for (auto& f : files) {
+        f.create_image();
     }
 
     return true;
+}
+
+std::shared_ptr<Image> file_list::create_image(int idx)
+{
+    if (idx < 0 || idx >= files.size())
+        return std::shared_ptr<Image>();
+
+    return files[idx].create_image();
+}
+
+std::shared_ptr<Image> file_item::create_image()
+{
+    if (is_image()) return jpeg;
+
+    jpeg = Image::create(getName());
+
+    return jpeg;
 }

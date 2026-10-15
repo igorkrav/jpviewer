@@ -56,8 +56,8 @@ public:
         return true;
     }
     bool isLoaded() const {
-        if (!storage) return true;
-        if (!storage->getImage()) return true;
+        if (!storage) return false;
+        if (!storage->getImage()) return false;
         return storage->getImage()->is_loaded();
     }
     bool isError() const {
@@ -105,10 +105,15 @@ public:
     bool isRunning() const { return m_running; }
     void shutdown();
 
+    // model status - image was switched
+    bool is_updated() const noexcept { return isUpdated; }  // image reloaded
+    void mark_updated() noexcept { isUpdated = true; }
+    void mark_old() noexcept { isUpdated = false; }
+
 protected:
     void Notify(StorageWorkItem::Commands cmd,
         bool flag, const wchar_t* text, int step);
-    std::shared_ptr<Image>& jpeg() { return storage->getImage(); }
+    std::shared_ptr<Image> jpeg() { return storage->getImage(); }
 
 private:
     // Display state
@@ -161,6 +166,8 @@ private:
     std::condition_variable m_cv;
     bool m_running;
     bool image_ready;
+    bool isUpdated = true;
+
     Matrix2 stateMatrix = Matrix2::Identity();  // Current transformation state
     
     // Internal methods

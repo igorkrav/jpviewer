@@ -108,6 +108,7 @@ void Image::free_buffer()
     if (imgBuf) {
         free(imgBuf);
         imgBuf = nullptr;
+        imgsize = 0;
     }
 }
 
@@ -119,10 +120,16 @@ int Image::open()
 
     if (compressedSize <= 0 || compressedBuf == nullptr) {
         free(compressedBuf);
+        compressedBuf = nullptr;
+        compressedSize = 0;
         return 0;
     }
 
     result = decode();
+
+    free(compressedBuf);
+    compressedBuf = nullptr;
+    compressedSize = 0;
 
     is_decoded = 1 == result;
 
@@ -140,7 +147,7 @@ bool Image::registerType(const std::wstring& type, CreatorFunc creator) {
     return true;
 }
 
-std::unique_ptr<Image> Image::create(const wchar_t* filename, const wchar_t * _type) {
+std::shared_ptr<Image> Image::create(const wchar_t* filename, const wchar_t * _type) {
     const std::wstring& type = getFileType(filename);
     auto& registry = getRegistry();
     auto it = registry.find(to_lowercase(type));

@@ -26,6 +26,13 @@ public:
     bool isInitialized() const { return is_init; }
     bool isValid() const;
     
+    void CheckWndTitle(ScreenModel& model);
+    void HideWindow() {
+        if (window) {
+            glfwHideWindow(window);
+        }
+    }
+
     // Rendering
     void render(ScreenModel& model);
 

@@ -5,6 +5,8 @@
 #include "ImageData.h"
 #include "ctools.h"
 
+const wchar_t DicomImage::imageType[] = L".dcm";
+
 int DicomImage::decode()
 {
     std::string fname = wstring_to_string(filename);
