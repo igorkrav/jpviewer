@@ -68,8 +68,8 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     {
 
         if (img->open()) {
-            storage->setCurrentImage(img);
         }
+        storage->setCurrentImage(img);
     }
     //*/
 

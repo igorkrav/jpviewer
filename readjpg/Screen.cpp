@@ -14,12 +14,20 @@
 #include "ScreenController.h"
 #include "jpegImage.h"
 #include <iostream>
+#include <ctools.h>
+#include "tomlx.h"
 
-Screen::Screen(int width, int height, int xpos, int ypos, const wchar_t* name)
+Screen::Screen(int width, int height, int xpos, int ypos, const wchar_t* name, int fullscreen)
 {
     // Initialize MVC components in order
     model = std::make_unique<ScreenModel>(width, height, name);
-    view = std::make_unique<ScreenView>(width, height, xpos, ypos, L"JPEG OpenGL Renderer");
+    view = std::make_unique<ScreenView>(
+        width,
+        height,
+        xpos,
+        ypos,
+        L"JPEG OpenGL Renderer",
+        fullscreen);
     controller = std::make_unique<ScreenController>(*model, *view);
     
     // Setup input callbacks
@@ -57,17 +65,34 @@ void Screen::run()
 {
 //    if (!isInitialized()) return;
 
+        // switch to fullscreen mode if configured
+    if (view->getFullscreen()) {
+        view->setFullscreen();
+    }
+
     const auto* jpeg = model->getCurrentImage();
     if (!jpeg || !jpeg->is_loaded())// return;
     { }
-    else
+    else {
 
-    // Setup initial viewport
-    model->updateViewport(view->getWidth(), view->getHeight(), 
-                         jpeg->get_width(), jpeg->get_height());
+        // Setup initial viewport
+        model->updateViewport(view->getWidth(), view->getHeight(),
+            jpeg->get_width(), jpeg->get_height());
+    }
 
     // Run main application loop
     mainLoop();
+
+    // save config here
+    view->refreshWindowPos();
+    tomlx::saveConfig(
+        "rjp",
+        view->getWndWidth(),
+        view->getWndHeight(),
+        view->getXpos(),
+        view->getYpos(),
+        view->getFullscreen());
+
 }
 
 void Screen::mainLoop()
@@ -96,14 +121,13 @@ void Screen::onFrame()
             // Fallback if not ready
             //glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
             //glClear(GL_COLOR_BUFFER_BIT);
-            view->no_image();
+            view->no_image(*model);
         }
     }
-    else if (model->isError())
-        view->showMessage("Unable to load image");
-    else
-        view->showMessage("Loading image...");
-
+    else {
+            view->no_image(*model);
+        
+    }
     glfwSwapBuffers(view->getWindow());
     // Poll input events (Controller will handle them)
     glfwPollEvents();

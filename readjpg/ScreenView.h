@@ -19,7 +19,7 @@ class FontRenderer;
 class ScreenView
 {
 public:
-    ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName);
+    ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen);
     ~ScreenView();
 
     GLFWwindow* getWindow() const { return window; }
@@ -37,21 +37,49 @@ public:
     void render(ScreenModel& model);
 
     // Window queries
-    int getWidth() const { return width; }
-    int getHeight() const { return height; }
-    void setWSize(int w, int h) { width = w; height = h; }
-    void setWidth (int v) { width = v; }
-    void setHeight(int v) { height = v; }
+    int getWidth() const noexcept { return width; }
+    int getHeight() const noexcept { return height; }
+    int getWndWidth() const noexcept
+    {
+        if (windowedWidth>0)
+            return windowedWidth;
+        return width;
+    }
+    int getWndHeight() const noexcept
+    {
+        if (windowedHeight > 0)
+            return windowedHeight;
+        return height;
+    }
+    int getXpos() const noexcept { return xpos; }
+    int getYpos() const noexcept { return ypos; }
+    int getFullscreen() const noexcept { return isFullscreen ? 1 : 0; }
+
+    void refreshWindowPos();
+
+    void setWSize(int w, int h)
+    {
+        if (w <= 0 || h <= 0)
+            return;
+        width = w; height = h;
+    }
+    void setWidth (int v) {
+        width = v;
+    }
+    void setHeight(int v) {
+        height = v;
+    }
 
     void moveWindow(int dx, int dy);
     
-    void no_image(); // handle no image state
+    void no_image(ScreenModel& model); // handle no image state
 
-    void showMessage(const char* txt);
+    void showMessage(const char* txt, const char* txt2 = nullptr);
 
     // Title management
     void setWindowTitle(const std::wstring& title);
     void switchFullscreen();
+    void setFullscreen();
 
 private:
     // Window state
@@ -79,6 +107,6 @@ private:
     void setupImage(ScreenModel& model);
     void updateVertices(const ScreenModel& model);
     void cleanup();
-    void renderFrame(const ScreenModel& model);
+    void renderFrame(ScreenModel& model);
     void drawHelp();
 };

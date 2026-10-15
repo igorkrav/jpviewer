@@ -231,5 +231,18 @@ float FontRenderer::GetTextHeight()
 
 float FontRenderer::GetTextWidth(const std::string& text)
 {
-    return 0.0f;
+    char c = 'H';
+    stbtt_aligned_quad q;
+    float current_x = 0.0f;
+    float current_y = 0.0f;
+    float length = 0.0f;
+
+
+    // Pass dummy coordinates (current_x, current_y) to simulate rendering
+    stbtt_GetBakedQuad(baked_chars, atlasWidth, atlasHeight, c - 32, &current_x, &current_y, &q, 1);
+
+    // Calculate the height of the individual character box and track the tallest one
+    float char_width = q.x1 - q.x0;
+
+    return char_width * text.size();
 }

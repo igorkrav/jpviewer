@@ -10,6 +10,7 @@ bool Storage::Load()
         return false;
     
 //    Load(0);
+
     Load(1);
     Load(-1);
 

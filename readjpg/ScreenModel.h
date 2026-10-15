@@ -25,6 +25,13 @@ public:
     ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory);
     ~ScreenModel();
 
+    const wchar_t* getStartPath() const
+    {
+        if (storage)
+            return storage->getStartPath();
+        return L"";
+    }
+
     // State accessors
     float getScale() const { return scale; }
     float getPositionX() const { return posx; }

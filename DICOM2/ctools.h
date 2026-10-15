@@ -31,7 +31,7 @@ void Tokenize( char* str, const char* splitstr, std::vector<std::string>& Tokens
 void Tokenize( const std::string& str, const char* splitstr, std::vector<std::string>& Tokens);
 
 void Split( const char* str, char delimiter, std::vector<std::string>& Tokens);
-void Split( std::string& str, char delimiter, std::vector<std::string>& Tokens);
+void Split( const std::string& str, char delimiter, std::vector<std::string>& Tokens);
 void Split( const std::string& str, const std::string& delimiter, std::vector<std::string>& Tokens);
 
 bool iequalsW(const std::wstring& str1, const std::wstring& str2);

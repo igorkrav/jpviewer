@@ -163,6 +163,7 @@ public:
     }
 
     int get_next(bool force) {
+        if (files.empty()) return 0;
         if (current_index < files.size() - 1)
         {
             return current_index + 1;
@@ -196,6 +197,7 @@ public:
     }
 
     int get_prev(bool force) {
+        if (files.empty()) return 0;
         if (current_index > 0) {
             return current_index - 1;
         }

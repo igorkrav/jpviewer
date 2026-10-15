@@ -61,7 +61,7 @@ void Split( const char* str, char delimiter, std::vector<std::string>& Tokens)
     Split( s, del, Tokens);
 }
 
-void Split( std::string& str, char delimiter, std::vector<std::string>& Tokens)
+void Split( const std::string& str, char delimiter, std::vector<std::string>& Tokens)
 {
     std::string del(1,delimiter);
     Split( str, del, Tokens);

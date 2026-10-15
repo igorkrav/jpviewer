@@ -15,7 +15,7 @@ class ScreenController;
 class Screen
 {
 public:
-    Screen(int width, int height, int xpos, int ypos, const wchar_t* name);
+    Screen(int width, int height, int xpos, int ypos, const wchar_t* name, int fullscreen);
     ~Screen();
 
     bool isInitialized() const;

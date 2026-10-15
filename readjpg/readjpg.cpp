@@ -4,6 +4,10 @@
  * Licensed under the MIT License. 
  * See the LICENSE file in the project root for full license information.
  */
+#ifdef _MSC_VER
+#include <windows.h>
+//#include <tchar.h>
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,26 +32,55 @@ int winHeight (WHEIGHT);
 
 int xpos = 100;
 int ypos = 100;
+int fullscreen = 0;
 
-int main(int argc, char* argv[])
+void start(const wchar_t* name)
 {
     InitializeImageLib();
 
     read_config();
 
-    //help(argv[0]);
-    if (argc < 2) {
-        return -1;
-    }
-
-    std::cout << "Opening image: " << argv[1] << std::endl;
+    //std::cout << "Opening image: " << name << std::endl;
     std::unique_ptr<Screen> screen =
         std::make_unique<Screen>(winWidth, winHeight,
-                                 xpos, ypos, string_to_wstring(argv[1]).c_str());
+            xpos, ypos, name, fullscreen);
 
-    screen->run();
+    if (screen) {
+        screen->run();
+    }
+}
+
+
+// run no-console on Windows when subsystem is Windows 
+#ifdef _MSC_VER
+int APIENTRY wWinMain(HINSTANCE hInstance,
+    HINSTANCE hPrevInstance,
+    wchar_t*  lpCmdLine,
+    int       nCmdShow)
+{
+    int NumArgs = 0;
+    LPWSTR* params = CommandLineToArgvW(lpCmdLine, &NumArgs);
+
+    if (NumArgs < 1) {
+        printf("Usage: rjp <image.jpg>\n");
+    }
+    else
+    {
+        start(params[0]);
+    }
 
     return 0;
+}
+#endif
+
+int main(int argc, char* argv[])
+{
+    if (argc < 2) {
+        help(argv[0]);
+        return -1;
+    }
+    std::string name(argv[1]);
+    start(string_to_wstring(name).c_str());
 }
 
 
@@ -63,11 +96,20 @@ int read_config()
         winHeight = config["window"]["height"].value_or(winHeight);
         xpos = config["window"]["xpos"].value_or(xpos);
         ypos = config["window"]["ypos"].value_or(ypos);
+        fullscreen = config["window"]["fullscreen"].value_or(fullscreen);
     }
     catch (const toml::parse_error& err) {
         (void)err; // Suppress unused variable warning
-        return 1;
+        //return 1;
     }
+
+    // check config
+    if (winWidth < 10) winWidth = WWIDTH;
+    if (winHeight < 10) winHeight = WHEIGHT;
+    if (fullscreen < 0 || fullscreen > 1)
+        fullscreen = 0;
+
+
     return 0;
 }
 
@@ -79,23 +121,4 @@ void help(const char *name)
         << name
         << " <[image.jpg|image.jxl]>\n"
         << std::endl;
-
-    std::cout << "Viewer controls:" << std::endl;
-    std::cout << "Keyboard" << std::endl;
-    std::cout << "Up, Down, Left, Right - scroll image"<< std::endl;
-    std::cout << "Shift-Up, Shift-Down, Left, Right - scroll image smoothly"<< std::endl;
-    std::cout << "Ctrl-Up    - scroll to image top"<< std::endl;
-    std::cout << "Ctrl-Down  - scroll to image bottom"<< std::endl;
-    std::cout << "Spacebar   - show next image"<< std::endl;
-    std::cout << "Backspace  - show prev image"<< std::endl;
-    std::cout << "W          - fit image to window width"<< std::endl;
-    std::cout << "H          - fit image to window height"<< std::endl;
-    std::cout << "0          - reload image with default setting"<< std::endl;
-    std::cout << "=/+        - zoom in" << std::endl;
-    std::cout << "-          - zoom out" << std::endl;
-    std::cout << "Esc        - exit" << std::endl << std::endl;
-    std::cout << "Mouse" << std::endl;
-    std::cout << "Right      - show next image" << std::endl;
-    std::cout << "Left       - show prev image" << std::endl;
-    std::cout << "Scroll     - zoom" << std::endl;
 }

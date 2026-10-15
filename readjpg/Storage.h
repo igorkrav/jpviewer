@@ -40,6 +40,7 @@ public:
     Storage(const std::wstring& path);
     bool Process(StorageWorkItem& item);
 
+    const wchar_t* getStartPath() const { return path.c_str(); }
     std::shared_ptr<Image> createImage(int idx);
     std::shared_ptr<Image> getImage();
     void setCurrentImage(std::shared_ptr<Image>& image);

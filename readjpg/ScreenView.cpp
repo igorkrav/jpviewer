@@ -37,7 +37,7 @@ extern const char _binary_render_vs_end[];
 #define HELP_COLOR (glm::vec3(1.0f, 1.0f, 0.0f))
 GLfloat HELP_BKCOLOR[4] = { 0.18f, 0.07f, 0.0f, 0.5f };
 
-ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName)
+ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen)
     : width(width)
     , height(height)
     , xpos(xpos)
@@ -47,7 +47,7 @@ ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t*
     , sh(nullptr)
     , VBO(static_cast<unsigned int>(-1))
     , VAO(static_cast<unsigned int>(-1))
-    , isFullscreen(false)
+    , isFullscreen(fullscreen==1)
 {
     initOpenGL();
 }
@@ -86,7 +86,19 @@ void ScreenView::initOpenGL()
         return;
     }
 
+    // check window is on monitor monitor
+    GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+    const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+    int _xpos=0, _ypos=0;
+    glfwGetMonitorPos(monitor, &_xpos, &_ypos);
+
+    if (xpos < _xpos || xpos >= _xpos + mode->width)
+        xpos = _xpos + 10;
+    if (ypos < _ypos || ypos >= _ypos + mode->height)
+        ypos = _ypos + 10;
+
     glfwSetWindowPos(window, xpos, ypos);
+
     setupShader();
     setupFont();
 
@@ -130,7 +142,8 @@ void ScreenView::setupFont()
 
 void ScreenView::setFontProjection()
 {
-    fontRenderer->SetProjection(width, height);
+    if (fontRenderer)
+        fontRenderer->SetProjection(width, height);
 }
 
 void ScreenView::setupImage(ScreenModel& model)
@@ -234,7 +247,13 @@ void ScreenView::render(ScreenModel& model)
     renderFrame(model);
 }
 
-void ScreenView::renderFrame(const ScreenModel& model)
+void ScreenView::refreshWindowPos()
+{
+    glfwGetWindowPos(window, &xpos, &ypos);
+    //glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
+}
+
+void ScreenView::renderFrame(ScreenModel& model)
 {
     Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
@@ -311,7 +330,7 @@ void ScreenView::renderFrame(const ScreenModel& model)
         glUseProgram(0);
     }
     else {
-        no_image();
+        no_image(model);
     }
     if (model.isHelpOn()) {
         drawHelp();
@@ -343,24 +362,67 @@ void ScreenView::drawHelp()
     //fontRenderer->DrawText("Unable to load image", width / 2 - 100, height / 2, glm::vec3(1.0f, 0.0f, 0.0f));
 }
 
-void ScreenView::no_image()
+void ScreenView::no_image(ScreenModel& model)
 {
-    // add a simple placeholder rendering when no image is available
-    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    fontRenderer->DrawText("Loading image...", //"Unable to load image",
-        width / 2.f - 100.f,
-        height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+    if (!is_init) return;
+
+    glViewport(0, 0, width, height);
+    setFontProjection();
+
+    //// add a simple placeholder rendering when no image is available
+    //glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    //glClear(GL_COLOR_BUFFER_BIT);
+    //fontRenderer->DrawText("Loading image...", //"Unable to load image",
+    //    width / 2.f - 100.f,
+    //    height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+
+    if (model.isError()) {
+        auto img = model.getCurrentImage();
+
+        std::wstring name(L"");
+        if (img)
+            name = img->get_filename();
+
+        showMessage(
+            "Unable to load image",
+            wstring_to_string(name).c_str()
+        );
+    }
+    else if (model.getImageCount() < 1) {
+        showMessage(
+            "Image not found",
+            wstring_to_string(model.getStartPath()).c_str()
+        );
+    }
+    else
+        showMessage("Loading image...");
+
 }
 
-void ScreenView::showMessage(const char* txt)
+void ScreenView::showMessage(const char* txt, const char* txt2)
 {
     // add a simple placeholder rendering when no image is available
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
-    fontRenderer->DrawText(txt, //"Unable to load image",
-        width / 2.f - 100.f,
-        height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+
+    if (txt) {
+        glm::vec2 sz = fontRenderer->GetTextSize(txt);
+
+        float tw = sz.x;
+        float left = (width - tw) / 2.f;
+        fontRenderer->DrawText(txt, //"Unable to load image",
+            left,
+            height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+    }
+    if (!txt2) return;
+
+    glm::vec2 sz = fontRenderer->GetTextSize(txt2);
+    float lineHeight = 1.8f * sz.y;
+    float tw = sz.x;
+    float left = (width - tw) / 2.f;
+    fontRenderer->DrawText(txt2, //"Unable to load image",
+        left,
+        height / 2.f + lineHeight, glm::vec3(1.0f, 0.0f, 0.0f));
 }
 
 void ScreenView::setWindowTitle(const std::wstring& title)
@@ -390,7 +452,6 @@ void ScreenView::cleanup()
 
 void ScreenView::moveWindow(int dx, int dy)
 {
-    int xpos, ypos;
     glfwGetWindowPos(window, &xpos, &ypos);
     glfwSetWindowPos(window, xpos + dx, ypos + dy);
 }
@@ -414,8 +475,15 @@ void ScreenView::switchFullscreen()
         glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
 
         glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
-        width = mode->width;
-        height = mode->height;
+        glfwGetWindowSize(window, &width, &height);
+        //width = mode->width;
+        //height = mode->height;
         isFullscreen = true;
     }
+}
+
+void ScreenView::setFullscreen()
+{
+    isFullscreen = false;
+    switchFullscreen();
 }

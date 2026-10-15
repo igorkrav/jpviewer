@@ -14,5 +14,18 @@ class tomlx
 {
 public:
     static std::filesystem::path getConfigFilePath(const char* appName);
+    static bool saveConfig(const char* appName,
+        int width,
+        int height,
+        int x,
+        int y,
+        int fullscreen);
+private:
+    static bool writeConfig(const char* appName, const char* path,
+        int width,
+        int height,
+        int x,
+        int y,
+        int fullscreen);
 };
 
