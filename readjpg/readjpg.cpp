@@ -15,35 +15,48 @@
 
 #include "Screen.h"
 
-#include "toml.hpp"
-#include "tomlx.h"
+#include "RjConfig.h"
 #include "ctools.h"
 #include "LibraryInit.h"
 
-int read_config();
 void help(const char *name);
 
-// default window size
-constexpr int WWIDTH = 1100;
-constexpr int WHEIGHT = 650;
-
-int winWidth (WWIDTH);
-int winHeight (WHEIGHT);
-
-int xpos = 100;
-int ypos = 100;
-int fullscreen = 0;
 
 void start(const wchar_t* name)
 {
+    int winWidth(WWIDTH);
+    int winHeight(WHEIGHT);
+
+    int xpos(XPOS);
+    int ypos(YPOS);
+
+    int fullscreen = 0;
+    std::string font(FONT_PATH);
+
     InitializeImageLib();
 
-    read_config();
+    std::unique_ptr<RjConfig> config = std::make_unique<RjConfig>();
+    if (config) {
+        if (config->read_config()) {
+            config->fill(winWidth, winHeight,
+                xpos, ypos, fullscreen, font);
+        }
+    }
+
+    if (font.empty()) {
+#ifdef _MSC_VER
+        std::string msg("Can't find font ");
+        msg += config->getFontConfig();
+        MessageBoxA(NULL, msg.c_str(), "rjp", MB_OK);
+#else
+        std::cout << "Can't find font " << font.c_str() << "\n";
+#endif
+    }
 
     //std::cout << "Opening image: " << name << std::endl;
     std::unique_ptr<Screen> screen =
         std::make_unique<Screen>(winWidth, winHeight,
-            xpos, ypos, name, fullscreen);
+            xpos, ypos, name, fullscreen, font.c_str());
 
     if (screen) {
         screen->run();
@@ -84,34 +97,6 @@ int main(int argc, char* argv[])
 }
 
 
-int read_config()
-{
-    try {
-        std::filesystem::path path = tomlx::getConfigFilePath("rjp");
-        // Load and parse the configuration file
-        auto config = toml::parse_file(path.c_str());
-
-        // Read specific values (with fallbacks if they don't exist)
-        winWidth = config["window"]["width"].value_or(winWidth);
-        winHeight = config["window"]["height"].value_or(winHeight);
-        xpos = config["window"]["xpos"].value_or(xpos);
-        ypos = config["window"]["ypos"].value_or(ypos);
-        fullscreen = config["window"]["fullscreen"].value_or(fullscreen);
-    }
-    catch (const toml::parse_error& err) {
-        (void)err; // Suppress unused variable warning
-        //return 1;
-    }
-
-    // check config
-    if (winWidth < 10) winWidth = WWIDTH;
-    if (winHeight < 10) winHeight = WHEIGHT;
-    if (fullscreen < 0 || fullscreen > 1)
-        fullscreen = 0;
-
-
-    return 0;
-}
 
 void help(const char *name)
 {

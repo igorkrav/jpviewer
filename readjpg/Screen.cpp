@@ -15,9 +15,16 @@
 #include "jpegImage.h"
 #include <iostream>
 #include <ctools.h>
-#include "tomlx.h"
+#include "RjConfig.h"
 
-Screen::Screen(int width, int height, int xpos, int ypos, const wchar_t* name, int fullscreen)
+Screen::Screen(
+    int width,
+    int height,
+    int xpos,
+    int ypos,
+    const wchar_t* name,
+    int fullscreen,
+    const char* font)
 {
     // Initialize MVC components in order
     model = std::make_unique<ScreenModel>(width, height, name);
@@ -27,7 +34,8 @@ Screen::Screen(int width, int height, int xpos, int ypos, const wchar_t* name, i
         xpos,
         ypos,
         L"JPEG OpenGL Renderer",
-        fullscreen);
+        fullscreen,
+        font);
     controller = std::make_unique<ScreenController>(*model, *view);
     
     // Setup input callbacks
@@ -63,7 +71,7 @@ bool Screen::isOk() const
 
 void Screen::run()
 {
-//    if (!isInitialized()) return;
+    if (!isInitialized()) return;
 
         // switch to fullscreen mode if configured
     if (view->getFullscreen()) {
@@ -85,13 +93,15 @@ void Screen::run()
 
     // save config here
     view->refreshWindowPos();
-    tomlx::saveConfig(
+    RjConfig cfg(
         "rjp",
         view->getWndWidth(),
         view->getWndHeight(),
         view->getXpos(),
         view->getYpos(),
-        view->getFullscreen());
+        view->getFullscreen(),
+        view->getFont());
+    cfg.saveConfig();
 
 }
 

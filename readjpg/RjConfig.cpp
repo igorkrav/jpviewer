@@ -5,16 +5,72 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-#include "tomlx.h"
+#include "toml.hpp"
 
 #include <iostream>
 #include <fstream>
 #include <filesystem>
 #include <cstdlib>
 
+#include "RjConfig.h"
+
 namespace fs = std::filesystem;
 
-std::filesystem::path tomlx::getConfigFilePath(const char* appName)
+RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font)
+    : appName(appName)
+    , width(width), height(height), x(x), y(y)
+    , fullscreen(fullscreen)
+    , font(font)
+    , font_config("")
+{
+}
+
+int RjConfig::read_config()
+{
+    try {
+        std::filesystem::path path = RjConfig::getConfigFilePath("rjp");
+        // check if exists
+        check_config(path.string().c_str());
+        // Load and parse the configuration file
+        auto config = toml::parse_file(path.c_str());
+
+        // Read specific values (with fallbacks if they don't exist)
+        width = config["window"]["width"].value_or(width);
+        height = config["window"]["height"].value_or(height);
+        x = config["window"]["xpos"].value_or(x);
+        y = config["window"]["ypos"].value_or(y);
+        fullscreen = config["window"]["fullscreen"].value_or(fullscreen);
+        font = config["window"]["font"].value_or(font);
+
+        // check does file exists
+        fs::path fontPath = font;
+        if (!fs::exists(fontPath)) {
+            if (!fs::exists(fs::path(FONT_PATH))) {
+                font_config = font;
+                font = "";
+            }
+            else {
+                font_config = font;
+                font = FONT_PATH;
+            }
+        }
+    }
+    catch (const toml::parse_error& err) {
+        (void)err; // Suppress unused variable warning
+        //return 1;
+    }
+
+    // check config
+    if (width < 10) width = WWIDTH;
+    if (height < 10) height = WHEIGHT;
+    if (fullscreen < 0 || fullscreen > 1)
+        fullscreen = 0;
+
+
+    return 0;
+}
+
+std::filesystem::path RjConfig::getConfigFilePath(const char* appName)
 {
     // check if local config file exists in current directory
     fs::path localConfig = fs::current_path() / "config.toml";
@@ -60,7 +116,7 @@ std::filesystem::path tomlx::getConfigFilePath(const char* appName)
     catch (...) {
         configDir = fs::path(".");
     }
-
+/*
     std::filesystem::path fpath = configDir / "config.toml";
     if (!fs::exists(fpath)) {
         std::cout << "Config file not found, creating default config at: " <<
@@ -82,66 +138,22 @@ std::filesystem::path tomlx::getConfigFilePath(const char* appName)
     {
         std::cout << "Using config file: " << fpath << std::endl;
     }
-
+*/
     return configDir / "config.toml";
 }
 
-bool tomlx::saveConfig(const char* appName,
+bool RjConfig::saveConfig(const char* appName,
     int width,
     int height,
     int x,
     int y,
-    int fullscreen)
+    int fullscreen,
+    const char* font)
 {
-    std::filesystem::path fpath;
+        std::filesystem::path fpath = RjConfig::getConfigFilePath("rjp");
 
     // check if local config file exists in current directory
     fs::path localConfig = fs::current_path() / "config.toml";
-    if (fs::exists(localConfig)) {
-        std::cout << "Using local config file: " << localConfig << std::endl;
-        fpath = localConfig;
-    }
-    else {
-        fs::path configDir;
-
-#if defined(_WIN32)
-        // --- WINDOWS PATHING ---
-        // Look for C:\Users\Username\AppData\Roaming
-        const char* appData = std::getenv("APPDATA");
-        if (appData) {
-            configDir = fs::path(appData) / appName;
-        }
-        else {
-            configDir = fs::path("."); // Fallback to current directory
-        }
-#else
-        // --- LINUX PATHING ---
-        const char* xdgConfig = std::getenv("XDG_CONFIG_HOME");
-        if (xdgConfig) {
-            configDir = fs::path(xdgConfig) / appName;
-        }
-        else {
-            const char* homeDir = std::getenv("HOME");
-            if (homeDir) {
-                configDir = fs::path(homeDir) / ".config" / appName;
-            }
-            else {
-                configDir = fs::path(".");
-            }
-        }
-#endif
-
-        // Ensure the folder structure exists
-        try {
-            if (configDir != ".") {
-                fs::create_directories(configDir);
-            }
-        }
-        catch (...) {
-            configDir = fs::path(".");
-        }
-        fpath = configDir / "config.toml";
-    }
 
     // saving config file
     std::cout << "saving config file: " << fpath.string().c_str() << std::endl;
@@ -151,7 +163,8 @@ bool tomlx::saveConfig(const char* appName,
         height,
         x,
         y,
-        fullscreen))
+        fullscreen,
+        font))
     {
         std::cout << "Failed to save config file" << std::endl;
     }
@@ -159,12 +172,13 @@ bool tomlx::saveConfig(const char* appName,
     return true;
 }
 
-bool tomlx::writeConfig(const char* appName, const char* fpath,
+bool RjConfig::writeConfig(const char* appName, const char* fpath,
     int width,
     int height,
     int x,
     int y,
-    int fullscreen)
+    int fullscreen,
+    const char* font)
 {
     std::ofstream configFile;
     configFile.exceptions(std::ofstream::failbit | std::ofstream::badbit);
@@ -180,6 +194,7 @@ bool tomlx::writeConfig(const char* appName, const char* fpath,
             configFile << "xpos = "   << x << "\n";
             configFile << "ypos = "   << y << "\n";
             configFile << "fullscreen = " << fullscreen << "\n";
+            configFile << "font = " << font << "\n";
             configFile.close();
         }
     }
@@ -192,3 +207,33 @@ bool tomlx::writeConfig(const char* appName, const char* fpath,
 }
 
 
+bool RjConfig::check_config(const char* path)
+{
+    try {
+
+        std::filesystem::path fpath = path;
+        if (!fs::exists(fpath)) {
+            std::cout << "Config file not found, creating default config at: " <<
+                fpath << std::endl;
+            std::ofstream configFile(fpath);
+
+            if (configFile.is_open()) {
+                configFile << "# Default configuration for " << appName << "\n";
+                configFile << "[window]\n";
+                configFile << "width = 1100\n";
+                configFile << "height = 650\n";
+                configFile << "xpos = 100\n";
+                configFile << "ypos = 100\n";
+                configFile << "fullscreen = 1\n";
+                configFile.close();
+            }
+        }
+
+        return true;
+    }
+    catch (const toml::parse_error& err) {
+        std::cerr << "Error creating config file: " << path << std::endl;
+        std::cerr << err.what() << path << std::endl;
+       return false;
+    }
+}

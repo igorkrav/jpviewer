@@ -82,7 +82,7 @@ add_executable(rjp
 	readjpg/ScreenModel.cpp
 	readjpg/ScreenView.cpp
 	readjpg/shader.cpp
-	readjpg/tomlx.cpp
+	readjpg/RjConfig.cpp
 	readjpg/FontRenderer.cpp
 	readjpg/Matrix2.cpp
         readjpg/Storage.cpp

@@ -19,7 +19,8 @@ class FontRenderer;
 class ScreenView
 {
 public:
-    ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen);
+    ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen,
+        const char* font);
     ~ScreenView();
 
     GLFWwindow* getWindow() const { return window; }
@@ -54,6 +55,7 @@ public:
     int getXpos() const noexcept { return xpos; }
     int getYpos() const noexcept { return ypos; }
     int getFullscreen() const noexcept { return isFullscreen ? 1 : 0; }
+    const char* getFont() const noexcept { return font.c_str(); }
 
     void refreshWindowPos();
 
@@ -93,6 +95,7 @@ private:
     bool is_init;
     GLFWwindow* window;
     std::unique_ptr<FontRenderer> fontRenderer;
+    std::string font;
     
     // Graphics resources
     std::unique_ptr<shader> sh;

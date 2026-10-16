@@ -27,7 +27,7 @@
     <ClCompile Include="file_list.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="tomlx.cpp">
+    <ClCompile Include="RjConfig.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ScreenModel.cpp">
@@ -59,7 +59,7 @@
     <ClInclude Include="file_list.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="tomlx.h">
+    <ClInclude Include="RjConfig.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ScreenModel.h">

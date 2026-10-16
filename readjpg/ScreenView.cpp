@@ -21,8 +21,8 @@
 #include "resource.h"
 
 // font defs
-#define FONT_PATH_ARIAL "C:\\Windows\\Fonts\\arial.ttf"
-#define FONT_PATH "C:\\Windows\\Fonts\\consola.ttf"
+//#define FONT_PATH_ARIAL "C:\\Windows\\Fonts\\arial.ttf"
+//#define FONT_PATH "C:\\Windows\\Fonts\\consola.ttf"
 
 #elif defined(__GNUC__)
 
@@ -31,13 +31,14 @@ extern const char _binary_render_fs_end[];
 extern const char _binary_render_vs_start[];
 extern const char _binary_render_vs_end[];
 
-#define FONT_PATH "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+//#define FONT_PATH "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 #endif
 
 #define HELP_COLOR (glm::vec3(1.0f, 1.0f, 0.0f))
 GLfloat HELP_BKCOLOR[4] = { 0.18f, 0.07f, 0.0f, 0.5f };
 
-ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen)
+ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen,
+    const char* font)
     : width(width)
     , height(height)
     , xpos(xpos)
@@ -48,6 +49,7 @@ ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t*
     , VBO(static_cast<unsigned int>(-1))
     , VAO(static_cast<unsigned int>(-1))
     , isFullscreen(fullscreen==1)
+    , font(font)
 {
     initOpenGL();
 }
@@ -132,7 +134,8 @@ void ScreenView::setupShader()
 
 void ScreenView::setupFont()
 {
-    fontRenderer = std::make_unique<FontRenderer>(FONT_PATH, 24.0f);
+    //if ()
+    fontRenderer = std::make_unique<FontRenderer>(font, 24.0f);
     if (!fontRenderer) {
         std::cerr << "Failed to initialize FontRenderer." << std::endl;
         return;

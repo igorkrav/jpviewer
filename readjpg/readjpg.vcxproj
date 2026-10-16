@@ -144,7 +144,7 @@
     <ClCompile Include="ScreenView.cpp" />
     <ClCompile Include="shader.cpp" />
     <ClCompile Include="Storage.cpp" />
-    <ClCompile Include="tomlx.cpp" />
+    <ClCompile Include="RjConfig.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="file_list.h" />
@@ -157,7 +157,7 @@
     <ClInclude Include="ScreenView.h" />
     <ClInclude Include="shader.h" />
     <ClInclude Include="Storage.h" />
-    <ClInclude Include="tomlx.h" />
+    <ClInclude Include="RjConfig.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
