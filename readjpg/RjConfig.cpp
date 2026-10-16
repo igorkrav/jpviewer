@@ -153,7 +153,7 @@ bool RjConfig::saveConfig(const char* appName,
     int fullscreen,
     const char* font)
 {
-        std::filesystem::path fpath = RjConfig::getConfigFilePath("rjp");
+    std::filesystem::path fpath = RjConfig::getConfigFilePath("rjp");
 
     // check if local config file exists in current directory
     fs::path localConfig = fs::current_path() / "config.toml";
@@ -162,13 +162,13 @@ bool RjConfig::saveConfig(const char* appName,
     std::cout << "saving config file: " << fpath.string().c_str() << std::endl;
 
 // DEBUG
-    printConfig(appName, fpath.string().c_str(),
-        width,
-        height,
-        x,
-        y,
-        fullscreen,
-        font);
+    //printConfig(appName, fpath.string().c_str(),
+    //    width,
+    //    height,
+    //    x,
+    //    y,
+    //    fullscreen,
+    //    font);
 // DEBUG
 
     if (!writeConfig(appName, fpath.string().c_str(),

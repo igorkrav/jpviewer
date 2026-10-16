@@ -308,6 +308,10 @@ void ScreenController::framebufferSizeWrapper(GLFWwindow* window, int w, int h)
 }
 void ScreenController::windowPosWrapper(GLFWwindow* window, int xpos, int ypos)
 {
+    if (xpos == -51200 || ypos == -51200) {
+        // Ignore this event! The window is just maximizing/minimizing.
+        return;
+    }
     ScreenController* pThis = static_cast<ScreenController*>(glfwGetWindowUserPointer(window));
     if (pThis) {
         pThis->handleWindowPos(xpos, ypos);

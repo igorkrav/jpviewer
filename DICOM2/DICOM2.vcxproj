@@ -231,7 +231,8 @@ copy /b $(TargetDir)\$(TargetFileName) \_Lib\$(Platform)\$(Configuration)\$(Targ
       <OutputFile>$(OutDir)$(TargetFileName)</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <TargetMachine>MachineX64</TargetMachine>
-      <AdditionalLibraryDirectories>C:\Libs\glew-2.3.1\lib\Debug\x64\</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>
+      </AdditionalLibraryDirectories>
     </Lib>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
