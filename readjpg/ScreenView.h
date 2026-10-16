@@ -101,11 +101,11 @@ private:
     int ypos = 0;
     bool is_init = false;
     GLFWwindow* window = nullptr;
-    std::unique_ptr<FontRenderer> fontRenderer = nullptr;
+    std::unique_ptr<FontRenderer> fontRenderer;// = nullptr;
     std::string font;
 
     // Graphics resources
-    std::unique_ptr<shader> sh = nullptr;
+    std::unique_ptr<shader> sh;// = nullptr;
     unsigned int VBO = static_cast<unsigned int>(-1);
     unsigned int VAO = static_cast<unsigned int>(-1);
 
