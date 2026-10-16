@@ -54,3 +54,4 @@ std::string trim(const char* s);
 std::string trim(std::string& s);
 void Tolower(std::string& data);
 double atof(const std::string& data);
+void replaceAll(std::string& str, const std::string& from, const std::string& to);

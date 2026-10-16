@@ -58,6 +58,13 @@ public:
     const char* getFont() const noexcept { return font.c_str(); }
 
     void refreshWindowPos();
+    void setWpos(int x, int y)
+    {
+        if (x>0 && y>0 && !isFullscreen) {
+            xpos = x;
+            ypos = y;
+        }
+    }
 
     void setWSize(int w, int h)
     {

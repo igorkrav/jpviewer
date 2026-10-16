@@ -92,7 +92,7 @@ void Screen::run()
     mainLoop();
 
     // save config here
-    view->refreshWindowPos();
+    //view->refreshWindowPos();
     RjConfig cfg(
         "rjp",
         view->getWndWidth(),

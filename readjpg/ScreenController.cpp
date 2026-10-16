@@ -32,6 +32,7 @@ void ScreenController::setupCallbacks()
     glfwSetMouseButtonCallback(window, ScreenController::mouseButtonWrapper);
     glfwSetScrollCallback(window, ScreenController::scrollWrapper);
     glfwSetFramebufferSizeCallback(window, ScreenController::framebufferSizeWrapper);
+    glfwSetWindowPosCallback(window, ScreenController::windowPosWrapper);
 }
 
 void ScreenController::handleMouseButton(int button, int action, int mods)
@@ -268,6 +269,11 @@ void ScreenController::handleFramebufferSize(int w, int h)
     }
 }
 
+void ScreenController::handleWindowPos(int x, int y)
+{
+    view.setWpos(x, y);
+}
+
 // Static wrapper methods
 void ScreenController::mouseButtonWrapper(GLFWwindow* window, int button, int action, int mods)
 {
@@ -298,5 +304,12 @@ void ScreenController::framebufferSizeWrapper(GLFWwindow* window, int w, int h)
     ScreenController* pThis = static_cast<ScreenController*>(glfwGetWindowUserPointer(window));
     if (pThis) {
         pThis->handleFramebufferSize(w, h);
+    }
+}
+void ScreenController::windowPosWrapper(GLFWwindow* window, int xpos, int ypos)
+{
+    ScreenController* pThis = static_cast<ScreenController*>(glfwGetWindowUserPointer(window));
+    if (pThis) {
+        pThis->handleWindowPos(xpos, ypos);
     }
 }

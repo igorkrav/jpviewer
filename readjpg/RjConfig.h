@@ -53,7 +53,7 @@ public:
             x,
             y,
             fullscreen,
-            font);
+            font.c_str());
     }
     bool saveConfig(
         const char* appName,
@@ -71,8 +71,8 @@ public:
     int getX() const { return x; }
     int getY() const { return y; }
     int getFullscreen() const { return fullscreen; }
-    const char* getFont() const { return font; }
-    const char* getFontConfig() const { return font_config; }
+    const char* getFont() const { return font.c_str(); }
+    const char* getFontConfig() const { return font_config.c_str(); }
 
 private:
     bool check_config(const char* path);
@@ -91,6 +91,6 @@ private:
     int x = XPOS;
     int y = YPOS;
     int fullscreen = 0;
-    const char* font = FONT_PATH;
-    const char* font_config = "";
+    std::string font = FONT_PATH;
+    std::string font_config = "";
 };

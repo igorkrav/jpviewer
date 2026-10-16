@@ -11,8 +11,10 @@
 #include <fstream>
 #include <filesystem>
 #include <cstdlib>
+#include <regex>
 
 #include "RjConfig.h"
+#include <ctools.h>
 
 namespace fs = std::filesystem;
 
@@ -43,7 +45,7 @@ int RjConfig::read_config()
         font = config["window"]["font"].value_or(font);
 
         // check does file exists
-        fs::path fontPath = font;
+        fs::path fontPath (font);
         if (!fs::exists(fontPath)) {
             if (!fs::exists(fs::path(FONT_PATH))) {
                 font_config = font;
@@ -56,8 +58,9 @@ int RjConfig::read_config()
         }
     }
     catch (const toml::parse_error& err) {
-        (void)err; // Suppress unused variable warning
-        //return 1;
+        std::cerr << "Error reading config file: " << std::endl;
+        std::cerr << err.what() << std::endl;
+        return false;
     }
 
     // check config
@@ -67,7 +70,7 @@ int RjConfig::read_config()
         fullscreen = 0;
 
 
-    return 0;
+    return true;
 }
 
 std::filesystem::path RjConfig::getConfigFilePath(const char* appName)
@@ -186,6 +189,12 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
     try {
         configFile.open(fpath);
 
+        std::string fontpath(font);
+        replaceAll(fontpath, "\\", "\\\\");
+        //fs::path fontpath(font);// = std::regex_replace(tmp, std::regex("\\"), "\\\\");
+        //std::string result = std::regex_replace(fontstr, std::regex("\\"), "\\\\");
+
+        //auto p = fontpath.make_preferred().string();
         if (configFile.is_open()) {
             configFile << "# Default configuration for " << appName << "\n";
             configFile << "[window]\n";
@@ -194,7 +203,7 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
             configFile << "xpos = "   << x << "\n";
             configFile << "ypos = "   << y << "\n";
             configFile << "fullscreen = " << fullscreen << "\n";
-            configFile << "font = " << font << "\n";
+            configFile << "font = \"" << fontpath << "\"\n";
             configFile.close();
         }
     }
@@ -215,23 +224,13 @@ bool RjConfig::check_config(const char* path)
         if (!fs::exists(fpath)) {
             std::cout << "Config file not found, creating default config at: " <<
                 fpath << std::endl;
-            std::ofstream configFile(fpath);
 
-            if (configFile.is_open()) {
-                configFile << "# Default configuration for " << appName << "\n";
-                configFile << "[window]\n";
-                configFile << "width = 1100\n";
-                configFile << "height = 650\n";
-                configFile << "xpos = 100\n";
-                configFile << "ypos = 100\n";
-                configFile << "fullscreen = 1\n";
-                configFile.close();
-            }
+            saveConfig();
         }
 
         return true;
     }
-    catch (const toml::parse_error& err) {
+    catch (const std::exception& err) {
         std::cerr << "Error creating config file: " << path << std::endl;
         std::cerr << err.what() << path << std::endl;
        return false;

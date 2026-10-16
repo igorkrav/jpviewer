@@ -228,3 +228,17 @@ double atof(const std::string& data)
 
     return atof(_data.c_str());
 }
+
+void replaceAll(std::string& str, const std::string& from, const std::string& to) {
+    if (from.empty()) return; // Prevent infinite loop if 'from' is empty
+
+    size_t start_pos = 0;
+    // Keep searching for the substring starting from 'start_pos'
+    while ((start_pos = str.find(from, start_pos)) != std::string::npos) {
+        str.replace(start_pos, from.length(), to);
+
+        // Move the pointer past the newly inserted text
+        // This handles cases where 'to' contains 'from' (e.g., replacing "a" with "ab")
+        start_pos += to.length();
+    }
+}
