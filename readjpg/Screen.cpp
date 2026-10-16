@@ -93,6 +93,9 @@ void Screen::run()
 
     // save config here
     //view->refreshWindowPos();
+
+std::cout << "wnd height = " << view->getWndHeight() << "\n";
+
     RjConfig cfg(
         "rjp",
         view->getWndWidth(),
