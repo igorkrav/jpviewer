@@ -71,11 +71,16 @@ int APIENTRY wWinMain(HINSTANCE hInstance,
     wchar_t*  lpCmdLine,
     int       nCmdShow)
 {
+    if (wcslen(lpCmdLine) < 1) {
+        ::MessageBoxA(NULL, "Usage: rjp <image.jpg>\n", "OGL viewer v0.55", MB_OK);
+        return 0;
+    }
+
     int NumArgs = 0;
     LPWSTR* params = CommandLineToArgvW(lpCmdLine, &NumArgs);
 
     if (NumArgs < 1) {
-        printf("Usage: rjp <image.jpg>\n");
+        ::MessageBoxA(NULL, "Usage: rjp <image.jpg>\n", "OGL viewer v0.55", MB_OK);
     }
     else
     {
