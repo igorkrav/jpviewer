@@ -161,6 +161,16 @@ bool RjConfig::saveConfig(const char* appName,
     // saving config file
     std::cout << "saving config file: " << fpath.string().c_str() << std::endl;
 
+// DEBUG
+    printConfig(appName, fpath.string().c_str(),
+        width,
+        height,
+        x,
+        y,
+        fullscreen,
+        font);
+// DEBUG
+
     if (!writeConfig(appName, fpath.string().c_str(),
         width,
         height,
@@ -191,10 +201,7 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
 
         std::string fontpath(font);
         replaceAll(fontpath, "\\", "\\\\");
-        //fs::path fontpath(font);// = std::regex_replace(tmp, std::regex("\\"), "\\\\");
-        //std::string result = std::regex_replace(fontstr, std::regex("\\"), "\\\\");
 
-        //auto p = fontpath.make_preferred().string();
         if (configFile.is_open()) {
             configFile << "# Default configuration for " << appName << "\n";
             configFile << "[window]\n";
@@ -212,6 +219,23 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
         std::cerr << "Error Code: " << e.code() << "\n";
         return false;
     }
+    return true;
+}
+
+bool RjConfig::printConfig(const char* appName, const char* path, int width, int height, int x, int y, int fullscreen, const char* font)
+{
+    std::string fontpath(font);
+    replaceAll(fontpath, "\\", "\\\\");
+
+    std::cout << "# Default configuration for " << appName << "\n";
+    std::cout << "[window]\n";
+    std::cout << "width  = " << width << "\n";
+    std::cout << "height = " << height << "\n";
+    std::cout << "xpos = " << x << "\n";
+    std::cout << "ypos = " << y << "\n";
+    std::cout << "fullscreen = " << fullscreen << "\n";
+    std::cout << "font = \"" << fontpath << "\"\n";
+
     return true;
 }
 

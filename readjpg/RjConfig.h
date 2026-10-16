@@ -84,6 +84,13 @@ private:
         int y,
         int fullscreen,
         const char* font);
+    bool printConfig(const char* appName, const char* path,
+        int width,
+        int height,
+        int x,
+        int y,
+        int fullscreen,
+        const char* font);
 
     const char* appName = APPNAME;
     int width = WWIDTH;
