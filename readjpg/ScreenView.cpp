@@ -48,8 +48,11 @@ ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t*
     , sh(nullptr)
     , VBO(static_cast<unsigned int>(-1))
     , VAO(static_cast<unsigned int>(-1))
-    , isFullscreen(fullscreen==1)
+    , isFullscreen(fullscreen == 1)
     , font(font)
+    , windowedWidth(0)
+    , windowedHeight(0)
+    , fontRenderer(nullptr)
 {
     initOpenGL();
 }

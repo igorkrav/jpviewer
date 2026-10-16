@@ -26,7 +26,7 @@ public:
     GLFWwindow* getWindow() const { return window; }
     bool isInitialized() const { return is_init; }
     bool isValid() const;
-    
+
     void CheckWndTitle(ScreenModel& model);
     void HideWindow() {
         if (window) {
@@ -42,7 +42,7 @@ public:
     int getHeight() const noexcept { return height; }
     int getWndWidth() const noexcept
     {
-        if (windowedWidth>0)
+        if (windowedWidth > 0)
             return windowedWidth;
         return width;
     }
@@ -60,7 +60,7 @@ public:
     void refreshWindowPos();
     void setWpos(int x, int y)
     {
-        if (x>0 && y>0 && !isFullscreen) {
+        if (x > 0 && y > 0 && !isFullscreen) {
             xpos = x;
             ypos = y;
         }
@@ -72,7 +72,7 @@ public:
             return;
         width = w; height = h;
     }
-    void setWidth (int v) {
+    void setWidth(int v) {
         width = v;
     }
     void setHeight(int v) {
@@ -80,7 +80,7 @@ public:
     }
 
     void moveWindow(int dx, int dy);
-    
+
     void no_image(ScreenModel& model); // handle no image state
 
     void showMessage(const char* txt, const char* txt2 = nullptr);
@@ -92,22 +92,22 @@ public:
 
 private:
     // Window state
-    bool isFullscreen = false;  // Track fullscreen state
-    int width;
-    int height;
-    int windowedWidth;   // Store windowed mode dimensions
-    int windowedHeight;
-    int xpos;
-    int ypos;
-    bool is_init;
-    GLFWwindow* window;
-    std::unique_ptr<FontRenderer> fontRenderer;
+    bool isFullscreen = false;          // Track fullscreen state
+    int width = 0;
+    int height = 0;
+    int windowedWidth = 0;              // Store windowed mode dimensions
+    int windowedHeight = 0;
+    int xpos = 0;
+    int ypos = 0;
+    bool is_init = false;
+    GLFWwindow* window = nullptr;
+    std::unique_ptr<FontRenderer> fontRenderer = nullptr;
     std::string font;
-    
+
     // Graphics resources
-    std::unique_ptr<shader> sh;
-    unsigned int VBO;
-    unsigned int VAO;
+    std::unique_ptr<shader> sh = nullptr;
+    unsigned int VBO = static_cast<unsigned int>(-1);
+    unsigned int VAO = static_cast<unsigned int>(-1);
 
     // Initialization
     void initOpenGL();
