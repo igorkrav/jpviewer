@@ -1,5 +1,5 @@
-- Move config reading to Screen::Run()
-- Add max# of precached images to Config and delete extra buffers from memory after image preload
+- Add max# of precached images to Config - DONE
+- delete extra buffers from memory after image preload - implement method Storage::CheckLoadedCount()
 - Implement Windowing in the shaders
  Pass wc/ww into shader
  Recalculate pixel value for 12/16 bit images and 

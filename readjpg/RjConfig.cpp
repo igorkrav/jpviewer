@@ -18,11 +18,12 @@
 
 namespace fs = std::filesystem;
 
-RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font)
+RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font, int cache_count)
     : appName(appName)
     , width(width), height(height), x(x), y(y)
     , fullscreen(fullscreen)
     , font(font)
+    , cache_count(cache_count)
     , font_config("")
 {
 }
@@ -43,6 +44,7 @@ int RjConfig::read_config()
         y = config["window"]["ypos"].value_or(y);
         fullscreen = config["window"]["fullscreen"].value_or(fullscreen);
         font = config["window"]["font"].value_or(font);
+        cache_count = config["window"]["cache_count"].value_or(cache_count);
 
         // check does file exists
         fs::path fontPath (font);
@@ -68,7 +70,6 @@ int RjConfig::read_config()
     if (height < 10) height = WHEIGHT;
     if (fullscreen < 0 || fullscreen > 1)
         fullscreen = 0;
-
 
     return true;
 }
@@ -119,29 +120,6 @@ std::filesystem::path RjConfig::getConfigFilePath(const char* appName)
     catch (...) {
         configDir = fs::path(".");
     }
-/*
-    std::filesystem::path fpath = configDir / "config.toml";
-    if (!fs::exists(fpath)) {
-        std::cout << "Config file not found, creating default config at: " <<
-            fpath << std::endl;
-        std::ofstream configFile(fpath);
-
-        if (configFile.is_open()) {
-            configFile << "# Default configuration for " << appName << "\n";
-            configFile << "[window]\n";
-            configFile << "width = 1100\n";
-            configFile << "height = 650\n";
-            configFile << "xpos = 100\n";
-            configFile << "ypos = 100\n";
-            configFile << "fullscreen = 1\n";
-            configFile.close();
-        }
-    }
-    else
-    {
-        std::cout << "Using config file: " << fpath << std::endl;
-    }
-*/
     return configDir / "config.toml";
 }
 
@@ -151,6 +129,7 @@ bool RjConfig::saveConfig(const char* appName,
     int x,
     int y,
     int fullscreen,
+    int cache_count,
     const char* font)
 {
     std::filesystem::path fpath = RjConfig::getConfigFilePath("rjp");
@@ -177,6 +156,7 @@ bool RjConfig::saveConfig(const char* appName,
         x,
         y,
         fullscreen,
+        cache_count,
         font))
     {
         std::cout << "Failed to save config file" << std::endl;
@@ -191,6 +171,7 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
     int x,
     int y,
     int fullscreen,
+    int cache_count,
     const char* font)
 {
     std::ofstream configFile;
@@ -210,6 +191,7 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
             configFile << "xpos = "   << x << "\n";
             configFile << "ypos = "   << y << "\n";
             configFile << "fullscreen = " << fullscreen << "\n";
+            configFile << "cache_count = " << cache_count << "\n";
             configFile << "font = \"" << fontpath << "\"\n";
             configFile.close();
         }

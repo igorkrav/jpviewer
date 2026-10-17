@@ -31,7 +31,7 @@ static void OpenImage(std::unique_ptr<Image>& img, int idx = 0)
     }
 }
 
-ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory)
+ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory, int cache_count)
     : scale0(0.0f)
     , scale(1.0f)
     , posx(0.f)
@@ -42,6 +42,7 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     , imageAspect(1.0f)
     , m_running(true)
     , image_ready(false)
+    , cache_count(cache_count)
 {
 
     //files = std::make_unique<file_list>();
@@ -315,7 +316,6 @@ void ScreenModel::loadJpegThread()
             //std::cout << "  2: start processing\n";
             bool flag = false;
             while (1) {
-                bool process = false;
                 StorageWorkItem item;
                 {
                     std::unique_lock<std::mutex> lk(cacheMutex);

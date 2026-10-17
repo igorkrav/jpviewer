@@ -14,6 +14,7 @@
 // default window size
 constexpr int WWIDTH = 1100;
 constexpr int WHEIGHT = 650;
+constexpr int CACHE_COUNT = 10;
 
 constexpr int XPOS = 100;
 constexpr int YPOS = 100;
@@ -31,7 +32,7 @@ class RjConfig
 {
 public:
     RjConfig() = default;
-    RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font);
+    RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font, int cache_count);
 
     int read_config();
     void fill(int& w, int& h, int& xpos, int& ypos, int& fscreen, std::string& fnt) {
@@ -53,6 +54,7 @@ public:
             x,
             y,
             fullscreen,
+            cache_count,
             font.c_str());
     }
     bool saveConfig(
@@ -62,6 +64,7 @@ public:
         int x,
         int y,
         int fullscreen,
+        int cache_count,
         const char* font);
 
     // Getter methods
@@ -83,6 +86,7 @@ private:
         int x,
         int y,
         int fullscreen,
+        int cache_count,
         const char* font);
     bool printConfig(const char* appName, const char* path,
         int width,
@@ -98,6 +102,7 @@ private:
     int x = XPOS;
     int y = YPOS;
     int fullscreen = 0;
+    int cache_count = CACHE_COUNT;
     std::string font = FONT_PATH;
     std::string font_config = "";
 };

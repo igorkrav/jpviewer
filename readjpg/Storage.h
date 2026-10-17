@@ -54,6 +54,7 @@ protected:
     void Open(const wchar_t* name);
     //bool Update(int step, bool enforce);
     bool Load(int step);
+    void CheckLoadedCount();
 
 protected:
     std::wstring path;

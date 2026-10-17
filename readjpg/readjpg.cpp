@@ -6,7 +6,6 @@
  */
 #ifdef _MSC_VER
 #include <windows.h>
-//#include <tchar.h>
 #endif
 
 #include <stdio.h>
@@ -24,39 +23,11 @@ void help(const char *name);
 
 void start(const wchar_t* name)
 {
-    int winWidth(WWIDTH);
-    int winHeight(WHEIGHT);
-
-    int xpos(XPOS);
-    int ypos(YPOS);
-
-    int fullscreen = 0;
-    std::string font(FONT_PATH);
-
     InitializeImageLib();
-
-    std::unique_ptr<RjConfig> config = std::make_unique<RjConfig>();
-    if (config) {
-        if (config->read_config()) {
-            config->fill(winWidth, winHeight,
-                xpos, ypos, fullscreen, font);
-        }
-    }
-
-    if (font.empty()) {
-#ifdef _MSC_VER
-        std::string msg("Can't find font ");
-        msg += config->getFontConfig();
-        MessageBoxA(NULL, msg.c_str(), "rjp", MB_OK);
-#else
-        std::cout << "Can't find font " << font.c_str() << "\n";
-#endif
-    }
 
     //std::cout << "Opening image: " << name << std::endl;
     std::unique_ptr<Screen> screen =
-        std::make_unique<Screen>(winWidth, winHeight,
-            xpos, ypos, name, fullscreen, font.c_str());
+        std::make_unique<Screen>(name);
 
     if (screen) {
         screen->run();

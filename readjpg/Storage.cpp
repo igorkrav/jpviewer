@@ -43,7 +43,15 @@ bool Storage::Load(int step)
             image->open();
     }
 
+    CheckLoadedCount();
+
     return false;
+}
+
+// Check if cache is overloaded - exeeds the number of max cache size
+// delete extra images
+void Storage::CheckLoadedCount()
+{
 }
 
 // return false to enforce close processing

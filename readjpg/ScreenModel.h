@@ -22,7 +22,11 @@ class file_list;
 class ScreenModel
 {
 public:
-    ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory);
+    ScreenModel(
+        int windowWidth,
+        int windowHeight,
+        const wchar_t* directory,
+        int cache_count);
     ~ScreenModel();
 
     const wchar_t* getStartPath() const
@@ -107,6 +111,7 @@ public:
     int getWindowHeight() const { return windowHeight; }
     bool isImageReady() const { return image_ready; }
     void setImageReady(bool ready) { image_ready = ready; }
+    int getCacheCount() const { return cache_count; }
     
     // Threading control
     bool isRunning() const { return m_running; }
@@ -135,6 +140,7 @@ private:
     
     int windowWidth;
     int windowHeight;
+    int cache_count = 10;   // max # loaded images
 
     inline static constexpr std::string_view helpText[] = {
     "       Viewer controls:",
