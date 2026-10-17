@@ -44,7 +44,6 @@ public:
         fnt = font;
     }
 
-    std::filesystem::path getConfigFilePath(const char* appName);
 
     bool saveConfig() {
         return saveConfig(
@@ -67,6 +66,8 @@ public:
         int cache_count,
         const char* font);
 
+    // Config file path
+    const char* getPath() const { return cfg_path.c_str(); }
     // Getter methods
     const char* getAppName() const { return appName; }
     int getWidth() const { return width; }
@@ -78,6 +79,7 @@ public:
     const char* getFontConfig() const { return font_config.c_str(); }
 
 private:
+    std::filesystem::path findConfigFilePath(const char* appName);
     bool check_config(const char* path);
 
     bool writeConfig(const char* appName, const char* path,
@@ -96,6 +98,7 @@ private:
         int fullscreen,
         const char* font);
 
+    std::string cfg_path;
     const char* appName = APPNAME;
     int width = WWIDTH;
     int height = WHEIGHT;

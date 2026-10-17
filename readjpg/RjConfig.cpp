@@ -31,9 +31,11 @@ RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int
 int RjConfig::read_config()
 {
     try {
-        std::filesystem::path path = RjConfig::getConfigFilePath("rjp");
+        std::filesystem::path path = RjConfig::findConfigFilePath("rjp");
         // check if exists
         check_config(path.string().c_str());
+        cfg_path = path.string().c_str();
+
         // Load and parse the configuration file
         auto config = toml::parse_file(path.c_str());
 
@@ -74,7 +76,7 @@ int RjConfig::read_config()
     return true;
 }
 
-std::filesystem::path RjConfig::getConfigFilePath(const char* appName)
+std::filesystem::path RjConfig::findConfigFilePath(const char* appName)
 {
     // check if local config file exists in current directory
     fs::path localConfig = fs::current_path() / "config.toml";
@@ -132,7 +134,7 @@ bool RjConfig::saveConfig(const char* appName,
     int cache_count,
     const char* font)
 {
-    std::filesystem::path fpath = RjConfig::getConfigFilePath("rjp");
+    std::filesystem::path fpath = RjConfig::findConfigFilePath("rjp");
 
     // check if local config file exists in current directory
     fs::path localConfig = fs::current_path() / "config.toml";

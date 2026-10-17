@@ -118,5 +118,5 @@ private:
     void updateVertices(const ScreenModel& model);
     void cleanup();
     void renderFrame(ScreenModel& model);
-    void drawHelp();
+    void drawHelp(ScreenModel& model);
 };

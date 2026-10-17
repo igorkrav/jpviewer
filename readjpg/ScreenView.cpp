@@ -35,6 +35,7 @@ extern const char _binary_render_vs_end[];
 #endif
 
 #define HELP_COLOR (glm::vec3(1.0f, 1.0f, 0.0f))
+#define HELP_COLOR2 (glm::vec3(1.0f, 1.0f, 1.0f))
 GLfloat HELP_BKCOLOR[4] = { 0.18f, 0.07f, 0.0f, 0.5f };
 
 ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen,
@@ -339,33 +340,48 @@ void ScreenView::renderFrame(ScreenModel& model)
         no_image(model);
     }
     if (model.isHelpOn()) {
-        drawHelp();
+        drawHelp(model);
     }
 
     //glfwSwapBuffers(window);
     //glfwPollEvents();
 }
 
-void ScreenView::drawHelp()
+void ScreenView::drawHelp(ScreenModel& model)
 {
     float lineHeight = 1.8f * fontRenderer->GetTextHeight();
 
-    //glViewport(30, 30, width-60, height-60);
-    //glClearColor(HELP_BKCOLOR);
     glClearBufferfv(GL_COLOR, 0, HELP_BKCOLOR);
     int er = glGetError();
-    // glClear(GL_COLOR_BUFFER_BIT);
 
     int i = 0;
     for(const auto & str : ScreenModel::getHelpText()) {
         fontRenderer->DrawText(
             str.data(),
-            10,
-            10 + (i++) * lineHeight,
-            HELP_COLOR);                
-            //glm::vec3(1.0f, 1.0f, 1.0f));
+            10.f,
+            15.f + (i++) * lineHeight,
+            HELP_COLOR);
     }
-    //fontRenderer->DrawText("Unable to load image", width / 2 - 100, height / 2, glm::vec3(1.0f, 0.0f, 0.0f));
+
+    // config file path
+    auto sz = fontRenderer->GetTextSize(model.getConfigPath());
+    float left = width - sz.x - 20.f;
+
+    fontRenderer->DrawText(
+        model.getConfigPath(),
+        left,
+        10.f,
+        HELP_COLOR2);
+
+    //const auto& str = ScreenModel::getHelpText()[0];
+    sz = fontRenderer->GetTextSize("Config:");
+    left -= sz.x + 10.f;
+
+    fontRenderer->DrawText("Config:",
+        left,
+        10.f,
+        HELP_COLOR2);
+
 }
 
 void ScreenView::no_image(ScreenModel& model)
@@ -374,13 +390,6 @@ void ScreenView::no_image(ScreenModel& model)
 
     glViewport(0, 0, width, height);
     setFontProjection();
-
-    //// add a simple placeholder rendering when no image is available
-    //glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-    //glClear(GL_COLOR_BUFFER_BIT);
-    //fontRenderer->DrawText("Loading image...", //"Unable to load image",
-    //    width / 2.f - 100.f,
-    //    height / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
 
     if (model.isError()) {
         auto img = model.getCurrentImage();

@@ -36,6 +36,11 @@ public:
         return L"";
     }
 
+    const char* getConfigPath() const { return cfg_path.c_str(); }
+    void setConfigPath(const char* path) {
+        cfg_path = path;
+    }
+
     // State accessors
     float getScale() const { return scale; }
     float getPositionX() const { return posx; }
@@ -142,8 +147,10 @@ private:
     int windowHeight;
     int cache_count = 10;   // max # loaded images
 
+    std::string cfg_path;
+
     inline static constexpr std::string_view helpText[] = {
-    "       Viewer controls:",
+    //"  Viewer controls",
     "Keyboard",
     " Up, Down, Left, Right - scroll image",
     " Shift-Up, Shift-Down, Left, Right - scroll image smoothly",

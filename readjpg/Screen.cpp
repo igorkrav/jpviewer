@@ -82,6 +82,8 @@ void Screen::run()
         height,
         fname.c_str(),
         cache_count);
+    model->setConfigPath(config->getPath());
+
     view = std::make_unique<ScreenView>(
         width,
         height,
