@@ -14,6 +14,7 @@
 #include <vector>
 #include <cstddef>
 #include <filesystem>
+#include <cstring> 
 #include <memory.h>
 #include <memory>
 
@@ -87,6 +88,7 @@ int jpegImage::decode()
 
 int jpegImage::readOrientation()
 {
+    if (!compressedBuf) return 1;
     const unsigned char* data = compressedBuf;
     size_t size = compressedSize;
 
