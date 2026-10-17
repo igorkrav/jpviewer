@@ -97,7 +97,6 @@ int jxlImage::decode_jxl()
             }
         }
         else if (status == JXL_DEC_FULL_IMAGE) {
-            int a = 0;
             // This frame is fully decoded!
             //std::cout << "Successfully decoded frame to memory buffer (" << pixels.size() << " bytes)." << std::endl;
         }
@@ -110,6 +109,7 @@ int jxlImage::decode_jxl()
     // At this stage, 'pixels' contains the uncompressed RGBA pixel payload
     width = info.xsize;
     height = info.ysize;
+    orientation = info.orientation;
     channels = format.num_channels;
     subsamp = 0; // Not applicable for JXL, but set to 0 for consistency
 

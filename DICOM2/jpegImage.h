@@ -23,6 +23,8 @@ public:
     virtual ~jpegImage();
 
     int decode() override;
+    int readOrientation() override;
+
     const wchar_t* getType() const noexcept override
     {
         return (const wchar_t*) imageType;

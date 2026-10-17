@@ -173,7 +173,7 @@ void ScreenModel::reset()
     if (storage->getImage() == nullptr) return;
     posy = posx = 0;
     scale = 1.0f;
-    stateMatrix = Matrix2::Identity();
+    stateMatrix = Matrix2::getInitial(storage->getImage()->getOrientation());
     updateViewport(
         windowWidth,
         windowHeight, 

@@ -125,6 +125,8 @@ int Image::open()
         return 0;
     }
 
+    orientation = readOrientation();
+
     result = decode();
 
     free(compressedBuf);

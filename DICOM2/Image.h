@@ -5,6 +5,17 @@
 #include "Texture.h"
 #include <functional>
 
+/*
+* orientation (from jpeg format)
+- 1: Normal / Horizontal layout (0 rotation)
+- 2: Mirror horizontal
+- 3: Rotate 180
+- 4: Mirror vertical
+- 5: Mirror horizontal + Rotate 270 Clockwise
+- 6: Rotate 90 Clockwise
+- 7: Mirror horizontal + Rotate 90 Clockwise
+- 8: Rotate 270 Clockwise (90 Counter-Clockwise*/
+
 class Image
 {
 protected:
@@ -30,6 +41,7 @@ public:
     // override in derived classes
     virtual int  decode() = 0;
     virtual bool IsSigned() const noexcept { return false; }
+    virtual int readOrientation() { return 1; }
 
     //
     void load_texture();
@@ -58,6 +70,7 @@ public:
     int get_channels() const noexcept { return channels; }
     float getmaxPixValue() const noexcept { return maxPixValue; }
     bool isBWinverted() const noexcept { return isInverted; }
+    int getOrientation() const noexcept { return orientation; }
 
     unsigned char* get_buffer() const noexcept { return imgBuf; }
     int get_buffer_size() const noexcept { return imgsize; }
@@ -158,6 +171,7 @@ protected:
     int height = 0;
     int subsamp = 0;
     int depth = 4;
+    int orientation = 1;
     int channels = 0;       // number of color channels (RGBA - 4)
     int precision = 8;  // 8bit usualy if not stated otherwise
     float maxPixValue = 256.f;

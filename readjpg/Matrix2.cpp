@@ -13,6 +13,22 @@ Matrix2::Matrix2(float m00, float m01, float m10, float m11)
     m[2] = m10; m[3] = m11;
 }
 
+Matrix2 Matrix2::getInitial(int tr)
+{
+    switch (tr) {
+    case jpegTr_NONE: return Identity();
+    case jpegTr_HFLIP: return FlipHorizontal();
+    case jpegTr_ROT180: return Rotate180();
+    case jpegTr_VFLIP: return FlipVertical();
+    case jpegTr_ROT90: return RotateClockwise90();
+    case jpegTr_ROT270: return RotateCounterClockwise90();
+    case jpegTr_HFLIP_ROT270: return RotateClockwise270hflip();
+    case jpegTr_HFLIP_ROT90: return RotateClockwise90hflip();
+    }
+
+    return Identity();
+}
+
 Matrix2 Matrix2::Identity()
 {
     return Matrix2(1.0f, 0.0f, 0.0f, 1.0f);
@@ -46,6 +62,20 @@ Matrix2 Matrix2::FlipVertical()
 {
     // [1, 0; 0, -1]
     return Matrix2(1.0f, 0.0f, 0.0f, -1.0f);
+}
+
+Matrix2 Matrix2::RotateClockwise90hflip()
+{
+    // [0, 1; -1, 0]
+    auto m = RotateClockwise90() * FlipHorizontal();
+    return m; // Matrix2(0.0f, 1.0f, -1.0f, 0.0f);
+}
+
+Matrix2 Matrix2::RotateClockwise270hflip()
+{
+    // [0, 1; -1, 0]
+    auto m = RotateCounterClockwise90() * FlipHorizontal();
+    return m; // Matrix2(0.0f, 1.0f, -1.0f, 0.0f);
 }
 
 Matrix2 Matrix2::operator*(const Matrix2& other) const

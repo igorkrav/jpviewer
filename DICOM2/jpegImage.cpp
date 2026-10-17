@@ -85,6 +85,60 @@ int jpegImage::decode()
     return 0;
 }
 
+int jpegImage::readOrientation()
+{
+    const unsigned char* data = compressedBuf;
+    size_t size = compressedSize;
+
+    if (size < 4 || data[0] != 0xFF || data[1] != 0xD8) return 1; // Not a valid JPEG
+
+    size_t i = 2;
+    while (i < size - 1) {
+        if (data[i] == 0xFF && data[i + 1] == 0xE1) { // Found APP1 Marker (EXIF)
+            size_t app1_len = (data[i + 2] << 8) | data[i + 3];
+            size_t exif_start = i + 4;
+
+            // Verify EXIF Header Content ("Exif\0\0")
+            if (exif_start + 6 < size && std::memcmp(&data[exif_start], "Exif\0\0", 6) == 0) {
+                size_t tiff_start = exif_start + 6;
+
+                // Determine Endianness
+                bool bigEndian = (data[tiff_start] == 0x4D);
+                auto read16 = [&](size_t offset) -> uint16_t {
+                    return bigEndian ? (data[offset] << 8) | data[offset + 1] : data[offset] | (data[offset + 1] << 8);
+                    };
+                auto read32 = [&](size_t offset) -> uint32_t {
+                    return bigEndian ? (static_cast<uint32_t>(data[offset]) << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3]
+                        : data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (static_cast<uint32_t>(data[offset + 3]) << 24);
+                    };
+
+                size_t idf0_offset = tiff_start + read32(tiff_start + 4);
+                if (idf0_offset + 2 < size) {
+                    uint16_t num_entries = read16(idf0_offset);
+                    size_t entry_ptr = idf0_offset + 2;
+
+                    for (uint16_t e = 0; e < num_entries; ++e) {
+                        if (entry_ptr + 12 > size) break;
+                        uint16_t tag = read16(entry_ptr);
+                        if (tag == 0x0112) { // 0x0112 is the Orientation Tag
+                            return read16(entry_ptr + 8); // Return tag value (1-8)
+                        }
+                        entry_ptr += 12;
+                    }
+                }
+            }
+            i += app1_len + 2;
+        }
+        else if (data[i] == 0xFF && data[i + 1] == 0xDA) {
+            break; // SOS Marker reached, metadata area ended
+        }
+        else {
+            i++;
+        }
+    }
+    return 1; // Default fallback
+}
+
 unsigned char* jpegImage::decompress_jpeg(
     const unsigned char* jpegBuf,
     unsigned long jpegSize)
