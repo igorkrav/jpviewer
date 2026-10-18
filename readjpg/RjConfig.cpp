@@ -18,13 +18,14 @@
 
 namespace fs = std::filesystem;
 
-RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font, int cache_count)
+RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font, int cache_count, int ext_filter)
     : appName(appName)
     , width(width), height(height), x(x), y(y)
     , fullscreen(fullscreen)
     , font(font)
     , cache_count(cache_count)
     , font_config("")
+    , ext_filter(ext_filter)
 {
 }
 
@@ -47,6 +48,7 @@ int RjConfig::read_config()
         fullscreen = config["window"]["fullscreen"].value_or(fullscreen);
         font = config["window"]["font"].value_or(font);
         cache_count = config["window"]["cache_count"].value_or(cache_count);
+        ext_filter = config["window"]["ext_filter"].value_or(ext_filter);
 
         // check does file exists
         fs::path fontPath (font);
@@ -194,6 +196,7 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
             configFile << "ypos = "   << y << "\n";
             configFile << "fullscreen = " << fullscreen << "\n";
             configFile << "cache_count = " << cache_count << "\n";
+            configFile << "ext_filter = " << ext_filter << "\n";
             configFile << "font = \"" << fontpath << "\"\n";
             configFile.close();
         }

@@ -32,7 +32,8 @@ class RjConfig
 {
 public:
     RjConfig() = default;
-    RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font, int cache_count);
+    RjConfig(const char* appName, int width, int height, int x, int y,
+        int fullscreen, const char* font, int cache_count, int ext_filter);
 
     int read_config();
     void fill(int& w, int& h, int& xpos, int& ypos, int& fscreen, std::string& fnt) {
@@ -75,6 +76,7 @@ public:
     int getX() const { return x; }
     int getY() const { return y; }
     int getFullscreen() const { return fullscreen; }
+    int getExtFilter() const { return ext_filter; }
     const char* getFont() const { return font.c_str(); }
     const char* getFontConfig() const { return font_config.c_str(); }
 
@@ -106,6 +108,7 @@ private:
     int y = YPOS;
     int fullscreen = 0;
     int cache_count = CACHE_COUNT;
+    int ext_filter = 0;
     std::string font = FONT_PATH;
     std::string font_config = "";
 };

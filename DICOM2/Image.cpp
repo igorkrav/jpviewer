@@ -144,6 +144,30 @@ int Image::open()
     return result;
 }
 
+int Image::open(const char* buf, int bufSize)
+{
+    int result = 1;// load_file();
+    compressedSize = bufSize;
+    compressedBuf = (unsigned char*) buf;
+
+    orientation = readOrientation();
+
+    result = decode();
+
+    compressedBuf = nullptr;
+    compressedSize = 0;
+
+    if (1 == result) {
+        is_decoded = true;
+    }
+    else
+    {
+        isError = true;
+    }
+
+    return result;
+}
+
 // Meyers Singleton ensures the map is safely initialized before any registration happens
 std::unordered_map<std::wstring, Image::CreatorFunc>& Image::getRegistry() {
     static std::unordered_map<std::wstring, CreatorFunc> registry;
@@ -156,7 +180,10 @@ bool Image::registerType(const std::wstring& type, CreatorFunc creator) {
 }
 
 std::shared_ptr<Image> Image::create(const wchar_t* filename, const wchar_t * _type) {
-    const std::wstring& type = getFileType(filename);
+    std::wstring type = _type;
+    if (type.empty())
+        type = getFileType(filename);
+
     auto& registry = getRegistry();
     auto it = registry.find(to_lowercase(type));
     if (it != registry.end()) {

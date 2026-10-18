@@ -31,7 +31,8 @@ static void OpenImage(std::unique_ptr<Image>& img, int idx = 0)
     }
 }
 
-ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory, int cache_count)
+ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* directory, int cache_count,
+    int ext_filter)
     : scale0(0.0f)
     , scale(1.0f)
     , posx(0.f)
@@ -43,6 +44,7 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
     , m_running(true)
     , image_ready(false)
     , cache_count(cache_count)
+    , ext_filter(ext_filter)
 {
 
     //files = std::make_unique<file_list>();
@@ -61,16 +63,17 @@ ScreenModel::ScreenModel(int windowWidth, int windowHeight, const wchar_t* direc
 
     // enforce read image before reading dir
     //*
-    std::shared_ptr<Image> img = Image::create(directory);
-    if (!img) {
-        ;
-    }
-    else
-    {
-
-        if (img->open()) {
+    auto tp = Image::getFileType(directory);
+    if (!tp.empty()) {
+        std::shared_ptr<Image> img = Image::create(directory);
+        if (!img) {
+            ;
         }
-        storage->setCurrentImage(img);
+        else
+        {
+            storage->OpenImage(img);
+            storage->setCurrentImage(img);
+        }
     }
     //*/
 
@@ -111,6 +114,11 @@ void ScreenModel::checkImage()
         mark_old();
         image_ready = false;
     }
+}
+
+bool ScreenModel::isDirRead() const
+{
+    return storage ? storage->isDirRead() : false;
 }
 
 int ScreenModel::getImageCount() const

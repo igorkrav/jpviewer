@@ -40,7 +40,10 @@ Screen::~Screen()
 bool Screen::isInitialized() const
 {
     if (!view || !view->isInitialized()) return false;
-    if (!model || !model->getCurrentImage()) return false;
+    if (!model
+        // lets comment it for the moment
+        // || !model->getCurrentImage()
+        ) return false;
     return true;
 }
 
@@ -81,7 +84,8 @@ void Screen::run()
         width,
         height,
         fname.c_str(),
-        cache_count);
+        cache_count,
+        config->getExtFilter());
     model->setConfigPath(config->getPath());
 
     view = std::make_unique<ScreenView>(
@@ -113,6 +117,7 @@ void Screen::run()
             jpeg->get_width(), jpeg->get_height());
     }
 
+    config.release();
     // Run main application loop
     mainLoop();
 
@@ -124,7 +129,8 @@ void Screen::run()
         view->getYpos(),
         view->getFullscreen(),
         view->getFont(),
-        model->getCacheCount());
+        model->getCacheCount(),
+        model->getExtFilter());
     cfg.saveConfig();
 
 }

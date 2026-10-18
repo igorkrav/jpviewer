@@ -11,19 +11,22 @@
 #include <filesystem>
 #include "Image.h"
 
+class ZipDir;
+
 class file_item
 {
 public:
     file_item() = default;
 
-    file_item(const std::wstring& filename, int id)
-        : filename(filename), id(id)
+    file_item(const std::wstring& filename, int id, const std::wstring ext = L"")
+        : filename(filename), id(id), type(ext)
     {
     }
 
     // create image if it wasn't created
     // return shared_ptr to Image
     std::shared_ptr<Image> create_image();
+
     // Overloading the == operator
     bool operator==(const file_item& other) const {
         // Define what makes two students "equal"
@@ -92,19 +95,14 @@ typedef std::vector<file_item> StringList;
 class file_list
 {
 public:
-    file_list()
-        : current_index(0)
-//        , current_image()
-    {}
-    virtual ~file_list() {
-        //if (files) {
-        //    for (int i = 0; i < count; ++i) {
-        //        delete[] files[i];
-        //    }
-        //    delete[] files;
-        //}
-    }
-    bool load_from_directory(const wchar_t* directory);
+    file_list();
+    virtual ~file_list() = default;
+
+    bool load_files(const wchar_t* directory);
+    bool open_image(std::shared_ptr<Image>& image);
+
+    bool is_zip() const { return isZip; }
+    bool is_dir_read() const { return dir_read; }
 
     bool is_last() const { return current_index >= files.size() - 1; }
     bool is_first() const { return current_index <= 0; }
@@ -291,8 +289,15 @@ public:
     }
 
 protected:
+    bool load_from_directory(const wchar_t* directory);
+    bool load_from_zip(const wchar_t* directory);
+
+protected:
     std::wstring m_path;
     StringList files;
-    int current_index = 0;
     std::shared_ptr<Image> current_image;
+    std::unique_ptr<ZipDir> zipOpener;
+    int current_index = 0;
+    bool isZip;
+    bool dir_read;
 };

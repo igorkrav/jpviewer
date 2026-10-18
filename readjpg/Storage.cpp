@@ -6,10 +6,13 @@
 
 bool Storage::Load()
 {
-    if (!files->load_from_directory(path.c_str()))
+    if (!files->load_files(path.c_str()))
         return false;
     
-//    Load(0);
+    if (files->is_zip()) {
+        Load(0);
+        files->set_current_index(0);
+    }
 
     Load(1);
     Load(-1);
@@ -40,7 +43,7 @@ bool Storage::Load(int step)
 
     if (image) {
         if (!image->is_loaded() && !image->is_texture())
-            image->open();
+            OpenImage(image);
     }
 
     CheckLoadedCount();
@@ -70,6 +73,11 @@ bool Storage::Process(StorageWorkItem& item)
     return true;
 }
 
+bool Storage::OpenImage(std::shared_ptr<Image>& image)
+{
+    return files->open_image(image);
+}
+
 Storage::Storage(const std::wstring& path)
     : path(path)
 {
@@ -81,6 +89,11 @@ void Storage::Open(const wchar_t* name)
     path = name;
     Load();
     //files->load_from_directory(name);
+}
+
+bool Storage::isDirRead() const
+{
+    return files->is_dir_read();
 }
 
 std::shared_ptr<Image> Storage::createImage(int idx)

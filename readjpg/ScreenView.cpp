@@ -403,6 +403,9 @@ void ScreenView::no_image(ScreenModel& model)
             wstring_to_string(name).c_str()
         );
     }
+    else if (!model.isDirRead()) {
+        showMessage("Loading image...");
+    }
     else if (model.getImageCount() < 1) {
         showMessage(
             "Image not found",

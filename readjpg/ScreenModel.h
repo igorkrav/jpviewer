@@ -26,7 +26,9 @@ public:
         int windowWidth,
         int windowHeight,
         const wchar_t* directory,
-        int cache_count);
+        int cache_count,
+        int ext_filter
+    );
     ~ScreenModel();
 
     const wchar_t* getStartPath() const
@@ -58,6 +60,7 @@ public:
         if (storage->getImage() == nullptr) return nullptr;
         return storage->getImage().get();
     }
+    bool isDirRead() const;
     int getImageCount() const;
     int getCurrentImageIndex() const;
     bool isNoImage() const {
@@ -117,6 +120,8 @@ public:
     bool isImageReady() const { return image_ready; }
     void setImageReady(bool ready) { image_ready = ready; }
     int getCacheCount() const { return cache_count; }
+    int getExtFilter() const { return ext_filter; }
+    void setExtFilter(int v) { ext_filter = v; }
     
     // Threading control
     bool isRunning() const { return m_running; }
@@ -146,6 +151,7 @@ private:
     int windowWidth;
     int windowHeight;
     int cache_count = 10;   // max # loaded images
+    int ext_filter = 0;
 
     std::string cfg_path;
 

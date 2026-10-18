@@ -39,6 +39,9 @@ public:
     Storage() = default;
     Storage(const std::wstring& path);
     bool Process(StorageWorkItem& item);
+    bool OpenImage(std::shared_ptr<Image>& image);
+
+    bool isDirRead() const;
 
     const wchar_t* getStartPath() const { return path.c_str(); }
     std::shared_ptr<Image> createImage(int idx);
@@ -58,6 +61,7 @@ protected:
 
 protected:
     std::wstring path;
+    bool isZip;
 
     std::unique_ptr<file_list> files;
     //std::shared_ptr<Image> jpeg;    // current image

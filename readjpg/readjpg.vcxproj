@@ -102,7 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>GLEW_STATIC;_CRT_SECURE_NO_WARNINGS;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src;..\DICOM2;c:\Libs\glm</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src;..\DICOM2;c:\Libs\glm;C:\Libs\miniz-cpp\include</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -121,7 +121,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>GLEW_STATIC;_CRT_SECURE_NO_WARNINGS;_CONSOLE;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src;..\DICOM2;c:\Libs\glm</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Libs\glfw-3.4.bin.WIN64\include;C:\Libs\glew-2.3.1\include\;C:\Libs\libjpeg-turbo-12\src;..\DICOM2;c:\Libs\glm;C:\Libs\miniz-cpp\include</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -145,6 +145,7 @@
     <ClCompile Include="shader.cpp" />
     <ClCompile Include="Storage.cpp" />
     <ClCompile Include="RjConfig.cpp" />
+    <ClCompile Include="ZipDir.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="file_list.h" />
@@ -158,6 +159,7 @@
     <ClInclude Include="shader.h" />
     <ClInclude Include="Storage.h" />
     <ClInclude Include="RjConfig.h" />
+    <ClInclude Include="ZipDir.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

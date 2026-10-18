@@ -37,6 +37,7 @@ public:
     virtual const wchar_t* getType() const = 0;
 
     int  open();
+    int  open(const char* buf, int bufSize);
 
     // override in derived classes
     virtual int  decode() = 0;
