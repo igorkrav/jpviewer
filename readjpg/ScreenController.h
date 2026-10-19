@@ -35,6 +35,7 @@ private:
     void handleArrowKey(int key, int mods);
     //void handleZoomKey(int key);
     void handleHelp();
+    void switchShowNames();
 
     void fit2width();
     void fit2height();

@@ -52,6 +52,8 @@ public:
     bool next(bool enforce);
     bool prev(bool enforce);
 
+    // properties
+    const std::wstring getFileName(int idx) const;
 protected:
     bool Load();
     void Open(const wchar_t* name);

@@ -66,8 +66,14 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
         }
         break;
     case GLFW_KEY_F:  // Ctrl+F - toggle fullscreen
-        if (action == GLFW_PRESS && (mods & GLFW_MOD_CONTROL)) {
-            view.switchFullscreen();
+        if (action == GLFW_PRESS) {
+            if (mods & GLFW_MOD_CONTROL)
+                view.switchFullscreen();
+            else {
+                // print all file names
+                switchShowNames();
+            }
+
         }
         break;
     case GLFW_KEY_F1:
@@ -238,6 +244,11 @@ void ScreenController::handleArrowKey(int key, int mods)
 void ScreenController::handleHelp()
 {
     model.switchHelp();
+}
+
+void ScreenController::switchShowNames()
+{
+    model.switchShowNames();
 }
 
 void ScreenController::fit2width()

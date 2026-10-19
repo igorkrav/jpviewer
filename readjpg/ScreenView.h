@@ -119,4 +119,5 @@ private:
     void cleanup();
     void renderFrame(ScreenModel& model);
     void drawHelp(ScreenModel& model);
+    void drawNames(ScreenModel& model);
 };

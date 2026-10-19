@@ -396,6 +396,10 @@ void ScreenModel::fit2height()
     }
 }
 
+void ScreenModel::switchShowNames()
+{
+    isShowNames = !isShowNames;
+}
 void ScreenModel::switchHelp()
 {
     isHelp = !isHelp;
@@ -474,4 +478,9 @@ void ScreenModel::getEffectiveImageDimensions(int& effectiveWidth, int& effectiv
         effectiveWidth = storage->getImage()->get_width();
         effectiveHeight = storage->getImage()->get_height();
     }
+}
+
+const std::wstring ScreenModel::getFileName(int idx) const
+{
+    return storage ? storage->getFileName(idx) : std::wstring();
 }

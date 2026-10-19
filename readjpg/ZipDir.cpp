@@ -6,7 +6,7 @@
 #pragma warning (push)
 #pragma warning (disable: 4334)
 #pragma warning (disable: 4127)
-#include <miniz_cpp.hpp>
+#include "miniz_cpp.hpp"
 #pragma warning (pop)
 
 

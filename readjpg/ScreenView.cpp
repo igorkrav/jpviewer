@@ -37,6 +37,7 @@ extern const char _binary_render_vs_end[];
 #define HELP_COLOR (glm::vec3(1.0f, 1.0f, 0.0f))
 #define HELP_COLOR2 (glm::vec3(1.0f, 1.0f, 1.0f))
 GLfloat HELP_BKCOLOR[4] = { 0.18f, 0.07f, 0.0f, 0.5f };
+GLfloat FILES_BKCOLOR[4] = { 0.08f, 0.08f, 0.17f, 0.5f };
 
 ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen,
     const char* font)
@@ -339,6 +340,10 @@ void ScreenView::renderFrame(ScreenModel& model)
     else {
         no_image(model);
     }
+
+    if (model.isShowNamesOn()) {
+        drawNames(model);
+    }
     if (model.isHelpOn()) {
         drawHelp(model);
     }
@@ -384,6 +389,25 @@ void ScreenView::drawHelp(ScreenModel& model)
 
 }
 
+void ScreenView::drawNames(ScreenModel& model)
+{
+    float lineHeight = 1.8f * fontRenderer->GetTextHeight();
+
+    glClearBufferfv(GL_COLOR, 0, FILES_BKCOLOR);
+    int er = glGetError();
+
+    float line = 0.f;
+    
+    for (int i = 0; i < model.getImageCount(); ++i && height > (int) line) {
+        line = 15.f + i * lineHeight;
+        fontRenderer->DrawText(
+            wstring_to_string(model.getFileName(i)),
+            10.f,
+            line,
+            HELP_COLOR2);
+    }
+}
+
 void ScreenView::no_image(ScreenModel& model)
 {
     if (!is_init) return;
@@ -412,8 +436,13 @@ void ScreenView::no_image(ScreenModel& model)
             wstring_to_string(model.getStartPath()).c_str()
         );
     }
-    else
-        showMessage("Loading image...");
+    else {
+        auto img = model.getCurrentImage();// getFileName();
+        std::wstring name(L"");
+        if (img)
+            name = img->get_filename();
+        showMessage("Loading image...", wstring_to_string(name).c_str());
+    }
 
 }
 

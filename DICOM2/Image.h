@@ -62,6 +62,7 @@ public:
     }
     // Image object state
     bool is_error() const noexcept { return isError; }
+    void set_error(bool v) { isError = v; }
     int is_loaded()    const noexcept { return is_decoded; } // image RGBA buffer is ready
     int is_texture()   const noexcept { return tx != nullptr; }     // texture is loaded
     int get_width()    const noexcept { return width; }

@@ -96,6 +96,8 @@ public:
     void fit2width();
     void fit2height();
     void switchHelp();
+    void switchShowNames();
+
     void flipVertical();
     void flipHorizontal();
     void rotateCounterClockwise90();
@@ -103,6 +105,7 @@ public:
     void setHelp(bool on = true);
     void getEffectiveImageDimensions(int& effectiveWidth, int& effectiveHeight) const;
     bool isHelpOn() const { return isHelp; }
+    bool isShowNamesOn() const { return isShowNames; }
     
     // Navigation
     void nextImage(bool force);
@@ -132,6 +135,8 @@ public:
     void mark_updated() noexcept { isUpdated = true; }
     void mark_old() noexcept { isUpdated = false; }
 
+    const std::wstring getFileName(int idx) const;
+
 protected:
     void Notify(StorageWorkItem::Commands cmd,
         bool flag, const wchar_t* text, int step);
@@ -145,6 +150,7 @@ private:
     float posy;
     float windowAspect;
     bool  isHelp = false;
+    bool  isShowNames = false;
   
     float imageAspect;
     

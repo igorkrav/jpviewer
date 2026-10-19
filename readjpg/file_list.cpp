@@ -31,6 +31,11 @@ file_list::file_list()
     : current_index(0)
     , isZip(false)
     , dir_read(false)
+    , isFile(true)
+{
+}
+
+file_list::~file_list()
 {
 }
 
@@ -46,6 +51,7 @@ bool file_list::load_from_directory(const wchar_t* directory)
     {
         if (fs::is_regular_file(directory)) {
 
+            isFile = true;
             std::filesystem::path filePath = directory;
             dirPath = filePath.parent_path();
             std::filesystem::path _dir = L".";
@@ -172,6 +178,11 @@ bool file_list::open_image(std::shared_ptr<Image>& image)
         // open image from buffer
         if (data.size() > 0) {
             return image->open(data.data(), (int) data.size());
+        }
+        else {
+            // empty image - set error here
+            image->set_error(true);
+            return false;
         }
     }
     return image->open();

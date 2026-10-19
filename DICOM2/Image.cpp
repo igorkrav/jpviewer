@@ -180,7 +180,10 @@ bool Image::registerType(const std::wstring& type, CreatorFunc creator) {
 }
 
 std::shared_ptr<Image> Image::create(const wchar_t* filename, const wchar_t * _type) {
-    std::wstring type = _type;
+    std::wstring type(L"");
+    if (_type)
+        type = _type;
+
     if (type.empty())
         type = getFileType(filename);
 

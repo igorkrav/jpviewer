@@ -96,12 +96,13 @@ class file_list
 {
 public:
     file_list();
-    virtual ~file_list() = default;
+    virtual ~file_list();
 
     bool load_files(const wchar_t* directory);
     bool open_image(std::shared_ptr<Image>& image);
 
     bool is_zip() const { return isZip; }
+    bool is_file() const { return isFile; }
     bool is_dir_read() const { return dir_read; }
 
     bool is_last() const { return current_index >= files.size() - 1; }
@@ -299,5 +300,6 @@ protected:
     std::unique_ptr<ZipDir> zipOpener;
     int current_index = 0;
     bool isZip;
-    bool dir_read;
+    bool isFile;
+    bool dir_read; // is folder content (either zip or folder) reading done
 };

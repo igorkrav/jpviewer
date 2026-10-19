@@ -9,9 +9,11 @@ bool Storage::Load()
     if (!files->load_files(path.c_str()))
         return false;
     
-    if (files->is_zip()) {
-        Load(0);
-        files->set_current_index(0);
+    if (files->is_zip() || files->is_file()) {
+        if (!files->get_current_image()) {
+            Load(0);
+            files->set_current_index(0);
+        }
     }
 
     Load(1);
@@ -135,4 +137,9 @@ bool Storage::prev(bool enforce) {
     if (!files) return false;
 
     return files->prev(enforce);
+}
+
+const std::wstring Storage::getFileName(int idx) const
+{
+    return files ? files->get_file_name(idx) : std::wstring();
 }
