@@ -118,7 +118,8 @@ std::vector<char> ZipDir::readFile(const wchar_t* zipname, const wchar_t* fname)
 
 bool ZipDir::list(miniz_cpp::zip_file* zip, std::vector<std::wstring>& list)
 {
-    for (auto& member : zip->infolist()) {
+    auto members = zip->infolist();
+    for (auto& member : members) {
         std::wstring ext = std::filesystem::path(member.filename).extension().wstring();
         if (!(
             iequalsW(ext, L".jxl") ||

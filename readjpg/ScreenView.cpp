@@ -398,7 +398,7 @@ void ScreenView::drawNames(ScreenModel& model)
 
     float line = 0.f;
     
-    for (int i = 0; i < model.getImageCount(); ++i && height > (int) line) {
+    for (int i = 0; i < model.getImageCount() && height > (int) line; ++i) {
         line = 15.f + i * lineHeight;
         fontRenderer->DrawText(
             wstring_to_string(model.getFileName(i)),
