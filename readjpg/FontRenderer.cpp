@@ -188,7 +188,7 @@ void FontRenderer::DrawText(float x, float y, glm::vec3 color,
 
     char text[256];
 
-    std::va_list args{ 0 };
+    std::va_list args;
     va_start(args, format);									// Parses The String For Variables
     std::vsprintf(text, format, args);						// And Converts Symbols To Actual Numbers
     va_end(args);			

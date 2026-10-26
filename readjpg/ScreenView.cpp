@@ -390,15 +390,20 @@ void ScreenView::drawHelp(ScreenModel& model)
     Image* jpeg = model.getCurrentImage();
     if (!jpeg) return;
 
+    auto name = wstring_to_string(jpeg->get_filename_only());
+
+    sz = fontRenderer->GetTextSize(name);
+    auto left1 = width - sz.x - 20.f;
+
     fontRenderer->DrawText(
-        wstring_to_string(jpeg->get_filename_only()),
-        left,
-        10.f + lineHeight*2.f,
+        name,
+        std::min(left,left1),
+        10.f + lineHeight*3.f,
         HELP_COLOR2);
 
     fontRenderer->DrawText(
-        left, //width - 130.f,
-        10.f + lineHeight*3.f,
+        std::min(left, left1),
+        10.f + lineHeight*4.f,
         HELP_COLOR2,
         (char*) "%dx%d",
         jpeg->get_width(),
