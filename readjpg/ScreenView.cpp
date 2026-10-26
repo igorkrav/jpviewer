@@ -405,9 +405,10 @@ void ScreenView::drawHelp(ScreenModel& model)
         std::min(left, left1),
         10.f + lineHeight*4.f,
         HELP_COLOR2,
-        (char*) "%dx%d",
+        (char*) "%dx%d (%ld)",
         jpeg->get_width(),
-        jpeg->get_height()
+        jpeg->get_height(),
+        jpeg->get_width() * jpeg->get_height() * jpeg->get_depth()
     );
 }
 
