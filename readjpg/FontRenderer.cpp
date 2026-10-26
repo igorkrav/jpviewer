@@ -1,5 +1,6 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "FontRenderer.h"
+#include <cstdarg>
 
 // --- Shaders supporting Matrices ---
 const char* fontVertexShaderSource = "#version 330 core\n"
@@ -178,6 +179,21 @@ void FontRenderer::DrawText(const std::string& text, float x, float y, glm::vec3
     }
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void FontRenderer::DrawText(float x, float y, glm::vec3 color,
+    char* format, ...) const
+{
+    if (!format) return;
+
+    char text[256];
+
+    std::va_list args{ 0 };
+    va_start(args, format);									// Parses The String For Variables
+    std::vsprintf(text, format, args);						// And Converts Symbols To Actual Numbers
+    va_end(args);			
+
+    DrawText(std::string(text), x, y, color);
 }
 
 // Returns the bounding width and height of a string in pixels

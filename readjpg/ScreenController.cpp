@@ -56,10 +56,14 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
     switch (key) {
     case GLFW_KEY_ESCAPE:
         if (action == GLFW_PRESS) {
-            if (model.isHelpOn()) {
+            if (model.isModeHelp()) {
                 model.setHelp(false);
+                return;
             }
-            else
+            if (model.isModeShowNames()) {
+                model.setShowNames(false);
+                return;
+            }
             {
             glfwSetWindowShouldClose(view.getWindow(), GLFW_TRUE);
         }

@@ -51,6 +51,10 @@ public:
 
     // Draws raw string parameters using crisp pixel-aligned coordinates
     void DrawText(const std::string& text, float x, float y, glm::vec3 color) const;
+    //void DrawText(float x, float y, glm::vec3 color,
+    //    char* format, int count, ...) const;
+    void DrawText(float x, float y, glm::vec3 color,
+        char* format, ...) const;
     glm::vec2 GetTextSize(const std::string& text);
     float GetTextWidth(const std::string& text);
     float GetTextHeight();

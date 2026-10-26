@@ -85,7 +85,7 @@ add_executable(rjp
 	readjpg/RjConfig.cpp
 	readjpg/FontRenderer.cpp
 	readjpg/Matrix2.cpp
-        readjpg/Storage.cpp
+    readjpg/Storage.cpp
 	readjpg/ZipDir.cpp
 	"${CMAKE_CURRENT_BINARY_DIR}/fsshader.o"
 	"${CMAKE_CURRENT_BINARY_DIR}/vsshader.o"

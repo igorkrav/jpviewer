@@ -341,10 +341,10 @@ void ScreenView::renderFrame(ScreenModel& model)
         no_image(model);
     }
 
-    if (model.isShowNamesOn()) {
+    if (model.isModeShowNames()) {
         drawNames(model);
     }
-    if (model.isHelpOn()) {
+    if (model.isModeHelp()) {
         drawHelp(model);
     }
 
@@ -360,7 +360,7 @@ void ScreenView::drawHelp(ScreenModel& model)
     int er = glGetError();
 
     int i = 0;
-    for(const auto & str : ScreenModel::getHelpText()) {
+    for (const auto& str : ScreenModel::getHelpText()) {
         fontRenderer->DrawText(
             str.data(),
             10.f,
@@ -387,6 +387,23 @@ void ScreenView::drawHelp(ScreenModel& model)
         10.f,
         HELP_COLOR2);
 
+    Image* jpeg = model.getCurrentImage();
+    if (!jpeg) return;
+
+    fontRenderer->DrawText(
+        wstring_to_string(jpeg->get_filename_only()),
+        left,
+        10.f + lineHeight*2.f,
+        HELP_COLOR2);
+
+    fontRenderer->DrawText(
+        left, //width - 130.f,
+        10.f + lineHeight*3.f,
+        HELP_COLOR2,
+        (char*) "%dx%d",
+        jpeg->get_width(),
+        jpeg->get_height()
+    );
 }
 
 void ScreenView::drawNames(ScreenModel& model)

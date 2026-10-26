@@ -103,9 +103,10 @@ public:
     void rotateCounterClockwise90();
     void rotateClockwise90();
     void setHelp(bool on = true);
+    void setShowNames(bool on = true) { isShowNames = on; }
     void getEffectiveImageDimensions(int& effectiveWidth, int& effectiveHeight) const;
-    bool isHelpOn() const { return isHelp; }
-    bool isShowNamesOn() const { return isShowNames; }
+    bool isModeHelp() const { return isHelp; }
+    bool isModeShowNames() const { return isShowNames; }
     
     // Navigation
     void nextImage(bool force);
