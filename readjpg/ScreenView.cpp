@@ -238,8 +238,8 @@ void ScreenView::CheckWndTitle(ScreenModel& model)
         setWindowTitle(title_buffer);
         model.setImageReady(true);
     }
-
 }
+
 void ScreenView::render(ScreenModel& model)
 {
     setupImage(model);
@@ -295,7 +295,6 @@ void ScreenView::renderFrame(ScreenModel& model)
             sh->SetValuef("isSigned", false);
             sh->SetValuei("ppv", 0);
         }
-        
 
         switch (jpeg->get_precision()) {
         case 8:
@@ -317,7 +316,6 @@ void ScreenView::renderFrame(ScreenModel& model)
             break;
         }
         sh->SetMatrix2fv("uTransform", model.getStateMatrix().Data());
-
 
         glBindTexture(GL_TEXTURE_2D, jpeg->get_texture()->get_texture());
 
@@ -347,9 +345,6 @@ void ScreenView::renderFrame(ScreenModel& model)
     if (model.isModeHelp()) {
         drawHelp(model);
     }
-
-    //glfwSwapBuffers(window);
-    //glfwPollEvents();
 }
 
 void ScreenView::drawHelp(ScreenModel& model)
@@ -394,21 +389,31 @@ void ScreenView::drawHelp(ScreenModel& model)
 
     sz = fontRenderer->GetTextSize(name);
     auto left1 = width - sz.x - 20.f;
+    if (left < left1)
+        left1 = left;
 
     fontRenderer->DrawText(
         name,
-        std::min(left,left1),
+        left1,
         10.f + lineHeight*3.f,
         HELP_COLOR2);
 
     fontRenderer->DrawText(
-        std::min(left, left1),
+        left1,
         10.f + lineHeight*4.f,
         HELP_COLOR2,
         (char*) "%dx%d (%ld)",
         jpeg->get_width(),
         jpeg->get_height(),
         jpeg->get_width() * jpeg->get_height() * jpeg->get_depth()
+    );
+    fontRenderer->DrawText(
+        left1,
+        10.f + lineHeight * 5.f,
+        HELP_COLOR2,
+        (char*)"%dx%dbit",
+        jpeg->get_depth(),
+        jpeg->get_precision()
     );
 }
 

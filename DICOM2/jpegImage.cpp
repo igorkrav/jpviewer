@@ -22,6 +22,7 @@
 
 #include "jpegImage.h"
 #include "Texture.h"
+#include "ctools.h"
 //#include <ImageFile.h>
 
 const wchar_t jpegImage::imageType[] = L".jpeg";
@@ -51,7 +52,7 @@ jpegImage::~jpegImage()
 
 int jpegImage::decode()
 {
-    unsigned char* buf = decompress_jpeg(
+    const unsigned char* buf = decompress_jpeg(
         compressedBuf,
         compressedSize);
 
@@ -153,6 +154,8 @@ unsigned char* jpegImage::decompress_jpeg(
 
     // 2. Read the image header to find out the precision and dimensions
     if (tj3DecompressHeader(handle, jpegBuf, jpegSize)) {
+        std::cout << wstring_to_string(filename.c_str()) << "\n";
+        std::cout << tj3GetErrorStr(handle) << "\n";
         tj3Destroy(handle);
         return nullptr;
     }
@@ -160,7 +163,7 @@ unsigned char* jpegImage::decompress_jpeg(
     width = tj3Get(handle, TJPARAM::TJPARAM_JPEGWIDTH);
     height = tj3Get(handle, TJPARAM::TJPARAM_JPEGHEIGHT);
     precision = tj3Get(handle, TJPARAM_PRECISION); // Returns 8 or 12
-    const TJCS clr_space = (TJCS)tj3Get(handle, TJPARAM_COLORSPACE);
+    const TJCS clr_space = static_cast<TJCS>(tj3Get(handle, TJPARAM_COLORSPACE));
     TJPF format = TJPF_RGBA;
 
     if (clr_space == TJCS_GRAY) {

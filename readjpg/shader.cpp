@@ -145,7 +145,9 @@ bool shader::compileShader()
     // std::cout << vsp << "\n";
     glShaderSource(vertexShader, 1, &vsp, NULL);
     glCompileShader(vertexShader);
-    check_error(vertexShader);
+    if (!check_error(vertexShader)) {
+        return false;
+    }
 
     unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
     const char* fsp = fragment();
@@ -154,7 +156,10 @@ bool shader::compileShader()
 
     glShaderSource(fragmentShader, 1, &fsp, NULL);
     glCompileShader(fragmentShader);
-    check_error(fragmentShader);
+    if (!check_error(fragmentShader)) {
+        glDeleteShader(vertexShader);
+        return false;
+    }
 
     shaderProgram = glCreateProgram();
 
