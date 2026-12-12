@@ -71,6 +71,8 @@ int wmain(int argc, wchar_t* argv[])
     }
     std::wstring name(argv[1]);
     start(name.c_str());
+
+    return 0;
 }
 
 
