@@ -40,6 +40,10 @@ file_list::~file_list()
 
 bool file_list::load_from_directory(const wchar_t* directory)
 {
+    // DEBUG
+    std::wcout << "file_list::load_from_directory("
+        << directory << ")\n";
+
     std::filesystem::path dirPath;
     std::wstring name;
 
@@ -96,6 +100,10 @@ bool file_list::load_from_directory(const wchar_t* directory)
     if (!name.empty()) {
         auto it = std::find(files.begin(), files.end(), name);
 
+        // DEBUG
+        std::wcout << "trying find"
+            << name.c_str() << ")\n";
+
         // 2. Check if the element was actually found
         if (it != files.end()) {
             // 3. Subtract vec.begin() to get the 0-based index
@@ -108,6 +116,10 @@ bool file_list::load_from_directory(const wchar_t* directory)
                 it->create_image();
             }
             current_image = it->getImage();
+        }
+        else {
+            current_index = 0;
+            current_image = files.begin()->getImage();
         }
     }
     else {

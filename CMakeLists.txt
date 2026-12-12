@@ -11,11 +11,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(PkgConfig REQUIRED)
 
 # 1. Core Graphics Libraries (-lGL, -lGLEW, -lglfw)
-find_package(libjpeg-turbo CONFIG REQUIRED 
-    PATHS 
-    "/opt/libjpeg-turbo/lib64/cmake/libjpeg-turbo"
-    "/opt/libjpeg-turbo/lib/cmake/libjpeg-turbo"
-)
+#find_package(libjpeg-turbo CONFIG REQUIRED 
+#    PATHS 
+#    "/opt/libjpeg-turbo/lib64/cmake/libjpeg-turbo"
+#    "/opt/libjpeg-turbo/lib/cmake/libjpeg-turbo"
+#)
+
+# Tell pkg-config where to look for your custom libjpeg-turbo 3.x build
+set(ENV{PKG_CONFIG_PATH} "/opt/libjpeg-turbo/lib64/pkgconfig:/usr/local/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TURBOJPEG REQUIRED IMPORTED_TARGET libturbojpeg>=3.0)
+
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(glfw3 REQUIRED) # System package might use lowercase 'glfw3'
@@ -94,7 +101,7 @@ add_executable(rjp
 # Tell the compiler where to find headers for this library
 target_include_directories(dicom PUBLIC DICOM2)
 target_include_directories(dicom BEFORE PRIVATE "/opt/libjpeg-turbo/include")
-target_link_libraries(dicom PUBLIC libjpeg-turbo::turbojpeg)
+target_link_libraries(dicom PUBLIC PkgConfig::TURBOJPEG)
 
 target_include_directories(rjp BEFORE PRIVATE "/opt/libjpeg-turbo/include")
 
@@ -115,13 +122,13 @@ target_link_directories(dicom PRIVATE
 # -----------------------------------------------------------------------------
 target_link_libraries(rjp
     PRIVATE
-        libjpeg-turbo::turbojpeg
+        #libjpeg-turbo::turbojpeg
         # Graphics
         OpenGL::GL
         GLEW::GLEW
         glfw
         # Imaging
-        #PkgConfig::TURBOJPEG
+        PkgConfig::TURBOJPEG
         PkgConfig::JXL
         PkgConfig::JXL_THREADS
 		#DICOM
