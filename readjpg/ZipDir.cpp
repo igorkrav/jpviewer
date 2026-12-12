@@ -118,7 +118,15 @@ std::vector<char> ZipDir::readFile(const wchar_t* zipname, const wchar_t* fname)
 
 bool ZipDir::list(miniz_cpp::zip_file* zip, std::vector<std::wstring>& list)
 {
+#ifdef _DEBUG
+    std::cout << "Reading info\n";
+#endif
     auto members = zip->infolist();
+#ifdef _DEBUG
+    std::cout << members.size() << " files in zip\n";
+    std::cout << "Checking for images\n";
+#endif
+
     for (auto& member : members) {
         std::wstring ext = std::filesystem::path(member.filename).extension().wstring();
         if (!(

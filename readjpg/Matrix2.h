@@ -31,6 +31,8 @@ public:
 
     static Matrix2 getInitial(int);
 
+    int getTransform();
+
     // Static factory methods for common transformations
     static Matrix2 Identity();
     static Matrix2 RotateClockwise90();  // 90 degrees clockwise
@@ -43,6 +45,7 @@ public:
 
     // Matrix operations
     Matrix2 operator*(const Matrix2& other) const;  // Matrix multiplication
+    bool operator==(const Matrix2& other) const;  // Matrix multiplication
 
     // Accessors
     float Get(int row, int col) const;

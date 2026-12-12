@@ -54,7 +54,7 @@ public:
     //void DrawText(float x, float y, glm::vec3 color,
     //    char* format, int count, ...) const;
     void DrawText(float x, float y, glm::vec3 color,
-        char* format, ...) const;
+        const char* format, ...) const;
     glm::vec2 GetTextSize(const std::string& text);
     float GetTextWidth(const std::string& text);
     float GetTextHeight();

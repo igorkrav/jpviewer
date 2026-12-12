@@ -392,12 +392,14 @@ void ScreenView::drawHelp(ScreenModel& model)
     if (left < left1)
         left1 = left;
 
+    // filename
     fontRenderer->DrawText(
         name,
         left1,
         10.f + lineHeight*3.f,
         HELP_COLOR2);
 
+    // dimensions
     fontRenderer->DrawText(
         left1,
         10.f + lineHeight*4.f,
@@ -407,6 +409,7 @@ void ScreenView::drawHelp(ScreenModel& model)
         jpeg->get_height(),
         jpeg->get_width() * jpeg->get_height() * jpeg->get_depth()
     );
+    // color depth
     fontRenderer->DrawText(
         left1,
         10.f + lineHeight * 5.f,
@@ -415,6 +418,21 @@ void ScreenView::drawHelp(ScreenModel& model)
         jpeg->get_depth(),
         jpeg->get_precision()
     );
+    // orientation settings
+    const char* fmt =
+        (char*)(model.isIgnoreOrientation() ?
+            "Orientation %-d (Ignored image metadata)" :
+            "Orientation %-d (Using image metadata)");
+
+    int orient = model.getStateMatrix().getTransform();
+    std::string s = stdprintf(fmt,
+        orient);
+
+    fontRenderer->DrawText(
+        left1,
+        10.f + lineHeight * 6.f,
+        HELP_COLOR2,
+        s.c_str()); //         model.getStateMatrix().getTransform());
 }
 
 void ScreenView::drawNames(ScreenModel& model)

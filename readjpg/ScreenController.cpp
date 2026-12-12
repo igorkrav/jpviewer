@@ -108,6 +108,12 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
         }
         break;
 
+    case GLFW_KEY_I:
+        if (action == GLFW_PRESS) {
+            // Handle I key press
+            model.switchIgnoreOrientation();
+        }
+        break;
     case GLFW_KEY_L:
         if (action == GLFW_PRESS) {
             // Handle L key press

@@ -91,7 +91,7 @@ int jpegImage::readOrientation()
 {
     if (!compressedBuf) return 1;
     const unsigned char* data = compressedBuf;
-    size_t size = compressedSize;
+    const size_t size = compressedSize;
 
     if (size < 4 || data[0] != 0xFF || data[1] != 0xD8) return 1; // Not a valid JPEG
 

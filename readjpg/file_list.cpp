@@ -11,7 +11,6 @@
 #include <iostream>
 #include <cstring>
 #include <algorithm>
-#include <algorithm>
 #include "ctools.h"
 #include "ZipDir.h"
 
@@ -130,6 +129,7 @@ bool file_list::load_from_zip(const wchar_t* directory)
     if (!zipOpener) {
         zipOpener = std::make_unique<ZipDir>(directory);
     }
+    std::wcout << "Opening zip: " << directory << std::endl;
     if (zipOpener) {
         std::vector<std::wstring> strings;
         zipOpener->list(strings);
@@ -143,6 +143,7 @@ bool file_list::load_from_zip(const wchar_t* directory)
             }
         }
     }
+    std::cout << files.size() << " images in zip"<< std::endl;
 
     return files.size()>0;
 }

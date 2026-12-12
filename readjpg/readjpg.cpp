@@ -19,6 +19,7 @@
 #include "LibraryInit.h"
 
 void help(const char *name);
+void help(const wchar_t* name);
 
 
 void start(const wchar_t* name)
@@ -62,23 +63,32 @@ int APIENTRY wWinMain(HINSTANCE hInstance,
 }
 #endif
 
-int main(int argc, char* argv[])
+int wmain(int argc, wchar_t* argv[])
 {
     if (argc < 2) {
         help(argv[0]);
         return -1;
     }
-    std::string name(argv[1]);
-    start(string_to_wstring(name).c_str());
+    std::wstring name(argv[1]);
+    start(name.c_str());
 }
 
 
 
-void help(const char *name)
+void help(const char* name)
 {
     std::cout << "OGL viewer v0.55\n"
         << std::endl;
     std::cout << "Usage:\n"
+        << name
+        << " <[image.jpg|image.jxl]>\n"
+        << std::endl;
+}
+void help(const wchar_t* name)
+{
+    std::cout << "OGL viewer v0.55\n"
+        << std::endl;
+    std::wcout << "Usage:\n"
         << name
         << " <[image.jpg|image.jxl]>\n"
         << std::endl;

@@ -51,7 +51,8 @@ public:
     float getAspectRatio() const { return imageAspect; }
     float getWindowAspectRatio() const { return windowAspect; }
 
-    const Matrix2& getStateMatrix() const { return stateMatrix; }
+    //const Matrix2& getStateMatrix() const { return stateMatrix; }
+    Matrix2& getStateMatrix() { return stateMatrix; }
 
     void checkImage();
     void setScale(float v) { scale = v; }
@@ -137,6 +138,12 @@ public:
     void mark_old() noexcept { isUpdated = false; }
 
     const std::wstring getFileName(int idx) const;
+    bool isIgnoreOrientation() const { return ignoreOrientation; }
+    void setIgnoreOrientation(bool v) { ignoreOrientation = v; }
+    void switchIgnoreOrientation() {
+        ignoreOrientation = !ignoreOrientation;
+        reset();
+    }
 
 protected:
     void Notify(StorageWorkItem::Commands cmd,
@@ -152,6 +159,7 @@ private:
     float windowAspect;
     bool  isHelp = false;
     bool  isShowNames = false;
+    bool  ignoreOrientation = false;
   
     float imageAspect;
     
@@ -180,6 +188,7 @@ private:
     " \\          - vertical flip",
     " R          - rotate clockwise 90 degrees",
     " L          - rotate counter clockwise 90 degrees",
+    " I          - ignore saved image orientation",
     " Esc        - exit",
     "",
     "Mouse",

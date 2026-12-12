@@ -182,7 +182,7 @@ void FontRenderer::DrawText(const std::string& text, float x, float y, glm::vec3
 }
 
 void FontRenderer::DrawText(float x, float y, glm::vec3 color,
-    char* format, ...) const
+    const char* format, ...) const
 {
     if (!format) return;
 

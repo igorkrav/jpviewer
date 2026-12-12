@@ -1,4 +1,5 @@
 #include "Matrix2.h"
+#include <algorithm>
 
 Matrix2::Matrix2()
 {
@@ -16,17 +17,31 @@ Matrix2::Matrix2(float m00, float m01, float m10, float m11)
 Matrix2 Matrix2::getInitial(int tr)
 {
     switch (tr) {
-    case jpegTr_NONE: return Identity();
-    case jpegTr_HFLIP: return FlipHorizontal();
-    case jpegTr_ROT180: return Rotate180();
-    case jpegTr_VFLIP: return FlipVertical();
-    case jpegTr_ROT90: return RotateClockwise90();
-    case jpegTr_ROT270: return RotateCounterClockwise90();
+    case jpegTr_NONE:         return Identity();
+    case jpegTr_HFLIP:        return FlipHorizontal();
+    case jpegTr_ROT180:       return Rotate180();
+    case jpegTr_VFLIP:        return FlipVertical();
+    case jpegTr_ROT90:        return RotateClockwise90();
+    case jpegTr_ROT270:       return RotateCounterClockwise90();
     case jpegTr_HFLIP_ROT270: return RotateClockwise270hflip();
-    case jpegTr_HFLIP_ROT90: return RotateClockwise90hflip();
+    case jpegTr_HFLIP_ROT90:  return RotateClockwise90hflip();
     }
 
     return Identity();
+}
+
+int Matrix2::getTransform()
+{
+    if (*this == Identity())                 return  jpegTr_NONE;         
+    if (*this == FlipHorizontal())           return  jpegTr_HFLIP;        
+    if (*this == Rotate180())                return  jpegTr_ROT180;       
+    if (*this == FlipVertical())             return  jpegTr_VFLIP;        
+    if (*this == RotateClockwise90())        return  jpegTr_ROT90;        
+    if (*this == RotateCounterClockwise90()) return  jpegTr_ROT270;       
+    if (*this == RotateClockwise270hflip())  return  jpegTr_HFLIP_ROT270; 
+    if (*this == RotateClockwise90hflip())   return  jpegTr_HFLIP_ROT90;  
+
+    return jpegTr_NONE;
 }
 
 Matrix2 Matrix2::Identity()
@@ -87,6 +102,17 @@ Matrix2 Matrix2::operator*(const Matrix2& other) const
     float result11 = m[2] * other.m[1] + m[3] * other.m[3];
 
     return Matrix2(result00, result01, result10, result11);
+}
+
+bool areEqual(const float a[4], const float b[4]) {
+    return std::equal(a, a + 4, b);
+}
+
+bool Matrix2::operator==(const Matrix2& other) const
+{
+    if (areEqual(this->m, other.m))
+        return true;
+    return false;
 }
 
 float Matrix2::Get(int row, int col) const

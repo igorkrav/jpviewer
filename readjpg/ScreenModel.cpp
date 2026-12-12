@@ -182,7 +182,10 @@ void ScreenModel::reset()
     if (storage->getImage() == nullptr) return;
     posy = posx = 0;
     scale = 1.0f;
-    stateMatrix = Matrix2::getInitial(storage->getImage()->getOrientation());
+    int orien = jpegTransform::jpegTr_NONE;
+    if (!ignoreOrientation)
+        orien = storage->getImage()->getOrientation();
+    stateMatrix = Matrix2::getInitial(orien);
     updateViewport(
         windowWidth,
         windowHeight, 
