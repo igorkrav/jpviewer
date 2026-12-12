@@ -57,17 +57,18 @@ bool file_list::load_from_directory(const wchar_t* directory)
             isFile = true;
             std::filesystem::path filePath = directory;
             dirPath = filePath.parent_path();
-            std::filesystem::path _dir = L".";
-            std::filesystem::path _name = directory;
-            _name = _dir / _name;
-            name = _name.wstring();
+            std::filesystem::path fname = filePath.filename();
+
             if (dirPath.empty()) {
                 dirPath = L".";
             }
+            std::filesystem::path _name = dirPath / fname;
+            name = _name.wstring();
         }
         else {
             std::wcerr << L"Error: " << directory << L" path doesn't exist." << std::endl;
             return false;
+            //dirPath = L".\\";
         }
     }
 

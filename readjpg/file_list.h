@@ -207,6 +207,11 @@ public:
     }
 
     int find_next(bool force) {
+        //if (current_index < 0 ||
+        //    current_index >= files->)
+        //{
+
+        //}
         int idx = current_index;
         if (idx < files.size() - 1)
         {
@@ -246,6 +251,14 @@ public:
         return -1;
     }
     int find_prev(bool force) {
+        if (files.size() < 1)
+            return -1;
+
+        if (current_index < 0)
+            current_index = 0;
+        if (current_index >= files.size())
+            current_index = static_cast<int>( files.size()) - 1;
+
         int idx = current_index;
         if (idx > 0)
         {
