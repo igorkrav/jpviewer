@@ -6,6 +6,12 @@
  */
 #ifdef _MSC_VER
 #include <windows.h>
+#else
+#include <clocale>
+#include <cstdlib>
+#include <iostream>
+#include <string>
+#include <vector>
 #endif
 
 #include <stdio.h>
@@ -61,7 +67,6 @@ int APIENTRY wWinMain(HINSTANCE hInstance,
 
     return 0;
 }
-#endif
 
 int wmain(int argc, wchar_t* argv[])
 {
@@ -74,6 +79,55 @@ int wmain(int argc, wchar_t* argv[])
 
     return 0;
 }
+#else
+
+std::wstring utf8ToWstring(const char* str) {
+    if (!str) return L"";
+
+    // 1. Get the required number of wide characters (excluding null terminator)
+    std::size_t len = std::mbstowcs(nullptr, str, 0);
+    if (len == static_cast<std::size_t>(-1)) {
+        // Invalid UTF-8 sequence encountered
+        return L"";
+    }
+
+    // 2. Allocate buffer and perform the conversion
+    std::wstring wstr(len, L'\0');
+    std::mbstowcs(wstr.data(), str, len + 1);
+    return wstr;
+}
+
+int main(int argc, char* argv[]) {
+    if (argc < 2) {
+        help("jpdcm");
+        return -1;
+    }
+    // Crucial: Without this, C++ starts in the "C" (ASCII-only) locale
+    // and mbstowcs will fail on any non-ASCII character!
+    std::setlocale(LC_ALL, "");
+
+    std::vector<std::wstring> wargs;
+    wargs.reserve(argc);
+
+    for (int i = 0; i < argc; ++i) {
+        wargs.push_back(utf8ToWstring(argv[i]));
+    }
+
+    // If you specifically need a C-style wchar_t* array (e.g., to pass to a C API):
+    std::vector<wchar_t*> wargv;
+    wargv.reserve(wargs.size() + 1);
+    for (auto& w : wargs) {
+        wargv.push_back(w.data());
+    }
+    wargv.push_back(nullptr); // Standard null-terminated argv convention
+
+    std::wstring name(wargs[1]);
+    start(name.c_str());
+
+    return 0;
+}
+#endif
+
 
 
 
