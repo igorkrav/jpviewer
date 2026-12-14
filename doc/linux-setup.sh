@@ -11,7 +11,8 @@ sudo apt-get install -y \
     libglew-dev \
     libglfw3-dev \
     libjxl-dev \
-    libturbojpeg0-dev
+    libturbojpeg0-dev \
+    libglm-dev
 
 # NOTE: CMakeLists.txt requires libturbojpeg >= 3.0.
 # If your distro's libturbojpeg0-dev is older than 3.0 (e.g., Ubuntu 22.04 ships 2.1.x),

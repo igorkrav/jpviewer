@@ -12,13 +12,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
+      - name: Install Dependencies
+        run: |
       - name: Install Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             libgl1-mesa-dev \
+            libglm-dev \
             libjxl-dev \
             libbrotli-dev \
             libglfw3-dev \
@@ -50,7 +53,7 @@ jobs:
         run: cpack --config build/CPackConfig.cmake -B build
 
       - name: Upload Release Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: jpviewer-linux-packages
           path: |
