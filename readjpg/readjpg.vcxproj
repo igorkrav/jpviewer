@@ -112,6 +112,14 @@
       <AdditionalLibraryDirectories>C:\Libs\glfw-3.4.bin.WIN64\lib-vc2022;C:\Libs\libjpeg-turbo\build\Release;C:\Libs\glew-2.3.1\lib\Debug\x64\;$(SolutionDir)\DICOM2\$(PlatformTarget)\$(Configuration)</AdditionalLibraryDirectories>
       <AdditionalDependencies>ImageLib.lib;turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32sd.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /Y /D "$(SolutionDir)THIRD-PARTY-NOTICES.txt" "$(OutDir)"
+xcopy /Y /D "$(SolutionDir)LICENSE.txt" "$(OutDir)"
+</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Copying license and third-party notices to output directory</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -132,6 +140,14 @@
       <AdditionalDependencies>ImageLib.lib;turbojpeg-static.lib;opengl32.lib;glfw3_mt.lib;glew32s.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalOptions>/WHOLEARCHIVE:ImageLib.lib %(AdditionalOptions)</AdditionalOptions>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /Y /D "$(SolutionDir)THIRD-PARTY-NOTICES.txt" "$(OutDir)"
+xcopy /Y /D "$(SolutionDir)LICENSE.txt" "$(OutDir)"
+</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Copying license and third-party notices to output directory</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="file_list.cpp" />

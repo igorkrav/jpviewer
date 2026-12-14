@@ -5,6 +5,7 @@
 #include "DicomTag.h"
 #include "DicomTree.h"
 #include "DicomInfo.h"
+#include <cstdint>
 #include <memory>
 class KMemstream;
 class ImageData;
