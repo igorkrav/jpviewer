@@ -50,6 +50,7 @@ xcuserdata
 examples/*/*.dSYM
 DirInfo
 *.bat
+*.sh
 
 ## Emscripten artifacts
 

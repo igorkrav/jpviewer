@@ -111,6 +111,16 @@ target_link_libraries(rjp
 # -----------------------------------------------------------------------------
 include(GNUInstallDirs)
 
+# Bundle libturbojpeg 3.x runtime libraries into lib/jpviewer/ and set RPATH
+set_target_properties(rjp PROPERTIES
+    INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}/jpviewer"
+)
+
+file(GLOB TURBOJPEG_RUNTIME_LIBS "/opt/libjpeg-turbo/lib64/libturbojpeg.so*")
+if(TURBOJPEG_RUNTIME_LIBS)
+    install(FILES ${TURBOJPEG_RUNTIME_LIBS} DESTINATION "${CMAKE_INSTALL_LIBDIR}/jpviewer")
+endif()
+
 # Generate standard Linux .desktop entry in the build directory
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/jpviewer.desktop"
 "[Desktop Entry]
@@ -181,6 +191,11 @@ set(CPACK_DEBIAN_PACKAGE_MAINTAINER "igorkrav")
 set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+# Add this right under set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS_PRIVATE_DIRS
+    "${CMAKE_CURRENT_BINARY_DIR}/_CPack_Packages/${CMAKE_SYSTEM_NAME}/DEB/${CPACK_PACKAGE_FILE_NAME}/usr/${CMAKE_INSTALL_LIBDIR}/jpviewer"
+    "/opt/libjpeg-turbo/lib64"
+)
 set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
     "${CMAKE_CURRENT_BINARY_DIR}/postinst;${CMAKE_CURRENT_BINARY_DIR}/postrm"
 )
