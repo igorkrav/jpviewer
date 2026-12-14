@@ -95,7 +95,8 @@ void Screen::run()
         ypos,
         L"JPEG OpenGL Renderer",
         fullscreen,
-        font.c_str());
+        font.c_str(),
+        config->getFontSize());
     controller = std::make_unique<ScreenController>(*model, *view);
 
     // Setup input callbacks
@@ -130,7 +131,8 @@ void Screen::run()
         view->getFullscreen(),
         view->getFont(),
         model->getCacheCount(),
-        model->getExtFilter());
+        model->getExtFilter(),
+        config->getFontSize());
     cfg.saveConfig();
 
 }

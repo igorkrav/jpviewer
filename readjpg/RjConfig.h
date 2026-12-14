@@ -33,7 +33,8 @@ class RjConfig
 public:
     RjConfig() = default;
     RjConfig(const char* appName, int width, int height, int x, int y,
-        int fullscreen, const char* font, int cache_count, int ext_filter);
+        int fullscreen, const char* font, int cache_count, int ext_filter,
+        int font_size);
 
     int read_config();
     void fill(int& w, int& h, int& xpos, int& ypos, int& fscreen, std::string& fnt) {
@@ -55,7 +56,8 @@ public:
             y,
             fullscreen,
             cache_count,
-            font.c_str());
+            font.c_str(),
+            font_size);
     }
     bool saveConfig(
         const char* appName,
@@ -65,7 +67,8 @@ public:
         int y,
         int fullscreen,
         int cache_count,
-        const char* font);
+        const char* font,
+        int font_size);
 
     // Config file path
     const char* getPath() const { return cfg_path.c_str(); }
@@ -79,6 +82,7 @@ public:
     int getExtFilter() const { return ext_filter; }
     const char* getFont() const { return font.c_str(); }
     const char* getFontConfig() const { return font_config.c_str(); }
+    int getFontSize() const { return font_size; }
 
 private:
     std::filesystem::path findConfigFilePath(const char* appName);
@@ -91,7 +95,9 @@ private:
         int y,
         int fullscreen,
         int cache_count,
-        const char* font);
+        const char* font,
+        int font_size);
+
     bool printConfig(const char* appName, const char* path,
         int width,
         int height,
@@ -111,4 +117,5 @@ private:
     int ext_filter = 0;
     std::string font = FONT_PATH;
     std::string font_config = "";
+    int font_size;
 };

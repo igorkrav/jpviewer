@@ -20,7 +20,7 @@ class ScreenView
 {
 public:
     ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen,
-        const char* font);
+        const char* font, int font_size);
     ~ScreenView();
 
     GLFWwindow* getWindow() const { return window; }
@@ -103,6 +103,7 @@ private:
     GLFWwindow* window = nullptr;
     std::unique_ptr<FontRenderer> fontRenderer;// = nullptr;
     std::string font;
+    int         font_size;
 
     // Graphics resources
     std::unique_ptr<shader> sh;// = nullptr;

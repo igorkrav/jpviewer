@@ -40,7 +40,7 @@ GLfloat HELP_BKCOLOR[4] = { 0.18f, 0.07f, 0.0f, 0.5f };
 GLfloat FILES_BKCOLOR[4] = { 0.08f, 0.08f, 0.17f, 0.5f };
 
 ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t* windowName, int fullscreen,
-    const char* font)
+    const char* font, int font_size)
     : width(width)
     , height(height)
     , xpos(xpos)
@@ -52,6 +52,7 @@ ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t*
     , VAO(static_cast<unsigned int>(-1))
     , isFullscreen(fullscreen == 1)
     , font(font)
+    , font_size(static_cast<float>(font_size))
     , windowedWidth(0)
     , windowedHeight(0)
     , fontRenderer(nullptr)
@@ -140,7 +141,7 @@ void ScreenView::setupShader()
 void ScreenView::setupFont()
 {
     //if ()
-    fontRenderer = std::make_unique<FontRenderer>(font, 24.0f);
+    fontRenderer = std::make_unique<FontRenderer>(font, font_size);
     if (!fontRenderer) {
         std::cerr << "Failed to initialize FontRenderer." << std::endl;
         return;

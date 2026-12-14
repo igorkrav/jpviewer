@@ -11,14 +11,15 @@
 #include <fstream>
 #include <filesystem>
 #include <cstdlib>
-#include <regex>
+//#include <regex>
 
 #include "RjConfig.h"
 #include <ctools.h>
 
 namespace fs = std::filesystem;
 
-RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int fullscreen, const char* font, int cache_count, int ext_filter)
+RjConfig::RjConfig(const char* appName, int width, int height, int x, int y,
+                   int fullscreen, const char* font, int cache_count, int ext_filter, int font_size)
     : appName(appName)
     , width(width), height(height), x(x), y(y)
     , fullscreen(fullscreen)
@@ -26,6 +27,7 @@ RjConfig::RjConfig(const char* appName, int width, int height, int x, int y, int
     , cache_count(cache_count)
     , font_config("")
     , ext_filter(ext_filter)
+    , font_size(font_size)
 {
 }
 
@@ -49,6 +51,7 @@ int RjConfig::read_config()
         font = config["window"]["font"].value_or(font);
         cache_count = config["window"]["cache_count"].value_or(cache_count);
         ext_filter = config["window"]["ext_filter"].value_or(ext_filter);
+        font_size = config["window"]["font_size"].value_or(font_size);
 
         // check does file exists
         fs::path fontPath (font);
@@ -134,7 +137,8 @@ bool RjConfig::saveConfig(const char* appName,
     int y,
     int fullscreen,
     int cache_count,
-    const char* font)
+    const char* font,
+    int font_size)
 {
     std::filesystem::path fpath = RjConfig::findConfigFilePath("rjp");
 
@@ -161,7 +165,8 @@ bool RjConfig::saveConfig(const char* appName,
         y,
         fullscreen,
         cache_count,
-        font))
+        font,
+        font_size))
     {
         std::cout << "Failed to save config file" << std::endl;
     }
@@ -176,7 +181,8 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
     int y,
     int fullscreen,
     int cache_count,
-    const char* font)
+    const char* font,
+    int font_size)
 {
     std::ofstream configFile;
     configFile.exceptions(std::ofstream::failbit | std::ofstream::badbit);
@@ -198,6 +204,7 @@ bool RjConfig::writeConfig(const char* appName, const char* fpath,
             configFile << "cache_count = " << cache_count << "\n";
             configFile << "ext_filter = " << ext_filter << "\n";
             configFile << "font = \"" << fontpath << "\"\n";
+            configFile << "font_size = " << font_size << "\n";
             configFile.close();
         }
     }
