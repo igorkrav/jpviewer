@@ -27,10 +27,12 @@ jobs:
 
       - name: Install libjpeg-turbo 3.x (required >= 3.0)
         run: |
-          TURBO_VER="3.0.4"
-          wget -q "https://github.com{TURBO_VER}/libjpeg-turbo-official_${TURBO_VER}_amd64.deb"
-          sudo dpkg -i "libjpeg-turbo-official_${TURBO_VER}_amd64.deb"
-          rm -f "libjpeg-turbo-official_${TURBO_VER}_amd64.deb"
+          REPO="libjpeg-turbo/libjpeg-turbo"
+          VER="3.0.4"
+          DEB="libjpeg-turbo-official_${VER}_amd64.deb"
+          wget -q "https://github.com{REPO}/releases/download/${VER}/${DEB}"
+          sudo dpkg -i "${DEB}"
+          rm -f "${DEB}"
           echo "/opt/libjpeg-turbo/lib64" | sudo tee /etc/ld.so.conf.d/libjpeg-turbo.conf
           sudo ldconfig
 
