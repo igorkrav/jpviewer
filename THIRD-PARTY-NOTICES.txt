@@ -1,0 +1,78 @@
+================================================================================
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+================================================================================
+
+This software incorporates components from the third-party libraries listed
+below. The original copyright notices and license terms are provided for
+informational and compliance purposes.
+
+--------------------------------------------------------------------------------
+1. GLEW (The OpenGL Extension Wrangler Library)
+--------------------------------------------------------------------------------
+Copyright (C) 2002-2007, Milan Ikits <milan ikits[]ieee org>
+Copyright (C) 2002-2007, Marcelo E. Magallon <mmagallo[]debian org>
+Copyright (C) 2002, Lev Povalahev
+All rights reserved.
+License: Modified BSD / MIT
+
+[Insert full GLEW LICENSE.txt text from https://github.com/nigels-com/glew]
+
+--------------------------------------------------------------------------------
+2. GLFW
+--------------------------------------------------------------------------------
+Copyright (c) 2002-2006 Marcus Geelnard
+Copyright (c) 2006-2019 Camilla Löwy
+License: zlib/libpng
+
+[Insert full GLFW LICENSE.md text from https://github.com/glfw/glfw]
+
+--------------------------------------------------------------------------------
+3. libjpeg-turbo (TurboJPEG)
+--------------------------------------------------------------------------------
+Copyright (C) 2009-2024 D. R. Commander. All Rights Reserved.
+Copyright (C) 2015 Viktor Szathmáry. All Rights Reserved.
+(Based on Independent JPEG Group's JPEG software)
+License: BSD-3-Clause / IJG (Independent JPEG Group)
+
+[Insert full LICENSE.md text from https://github.com/libjpeg-turbo/libjpeg-turbo]
+
+--------------------------------------------------------------------------------
+4. libjxl (JPEG XL)
+--------------------------------------------------------------------------------
+Copyright (c) the JPEG XL Project Authors. All rights reserved.
+License: BSD-3-Clause
+
+[Insert full LICENSE text from https://github.com/libjxl/libjxl]
+
+--------------------------------------------------------------------------------
+5. toml++ (v3.4.0)
+--------------------------------------------------------------------------------
+Copyright (c) Mark Gillard <mark.gillard@outlook.com.au>
+License: MIT
+
+[Insert full LICENSE text from https://github.com/marzer/tomlplusplus]
+
+--------------------------------------------------------------------------------
+6. GLM (OpenGL Mathematics)
+--------------------------------------------------------------------------------
+Copyright (c) 2005 - G-Truc Creation
+License: MIT
+
+[Insert full copying.txt text from https://github.com/g-truc/glm]
+
+--------------------------------------------------------------------------------
+7. stb_truetype.h
+--------------------------------------------------------------------------------
+Copyright (c) 2017 Sean Barrett
+License: Public Domain (Unlicense) or MIT
+
+[Insert full LICENSE text from https://github.com/nothings/stb]
+
+--------------------------------------------------------------------------------
+8. miniz_cpp.hpp (miniz-cpp)
+--------------------------------------------------------------------------------
+Copyright (c) 2014 Thomas Fussell
+(Includes miniz by Rich Geldreich - Public Domain / MIT)
+License: MIT
+
+[Insert full LICENSE text from https://github.com/tfussell/miniz-cpp]
