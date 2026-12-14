@@ -31,7 +31,7 @@ All trademarks and copyrights belong to their respective owners. Please refer to
 To build and generate `.tar.gz` / `.deb` release packages:
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j\$(nproc)
+cmake --build build -j $(nproc)
 cpack --config build/CPackConfig.cmake -B build
 ```
 
