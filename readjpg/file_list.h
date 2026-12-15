@@ -174,6 +174,7 @@ public:
     }
 
     bool next(bool force) {
+        if (files.empty()) return false;
         int idx = get_next(force);
         if (current_index != idx)
         {
@@ -185,6 +186,7 @@ public:
     }
 
     bool prev(bool force) {
+        if (files.empty()) return false;
         int idx = get_prev(force);
         if (current_index != idx)
         {

@@ -14,6 +14,7 @@
 #include <queue>
 #include <cmath>
 #include <chrono>
+#include <thread>
 
 static void OpenImage(std::unique_ptr<Image>& img, int idx = 0)
 {
@@ -327,6 +328,10 @@ void ScreenModel::loadJpegThread()
             //std::cout << "  2: start processing\n";
             bool flag = false;
             while (1) {
+                // DEBUG
+                // Sleep for a short duration to simulate processing time
+                // std::this_thread::sleep_for(std::chrono::seconds(60));
+                // DEBUG
                 StorageWorkItem item;
                 {
                     std::unique_lock<std::mutex> lk(cacheMutex);
