@@ -118,7 +118,6 @@ void Screen::run()
             jpeg->get_width(), jpeg->get_height());
     }
 
-    config.release();
     // Run main application loop
     mainLoop();
 
@@ -134,7 +133,6 @@ void Screen::run()
         model->getExtFilter(),
         config->getFontSize());
     cfg.saveConfig();
-
 }
 
 void Screen::mainLoop()
