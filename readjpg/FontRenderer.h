@@ -26,6 +26,7 @@ private:
     stbtt_bakedchar baked_chars[96]; // Buffer tracking printable ASCII chars 32..126
     const int atlasWidth = 512;
     const int atlasHeight = 512;
+    std::string fontPath;
     float fontSize;
     float fontAscent; // Internal metrics pixel offset for top-alignment
 
@@ -33,6 +34,9 @@ private:
 
 public:
     FontRenderer(const std::string& fontPath, float size);
+    FontRenderer(const std::string& fontPath, int size);
+
+    bool init();
 
     ~FontRenderer() {
         glDeleteVertexArrays(1, &VAO);

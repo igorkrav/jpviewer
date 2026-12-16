@@ -52,7 +52,7 @@ ScreenView::ScreenView(int width, int height, int xpos, int ypos, const wchar_t*
     , VAO(static_cast<unsigned int>(-1))
     , isFullscreen(fullscreen == 1)
     , font(font)
-    , font_size(static_cast<float>(font_size))
+    , font_size(font_size)
     , windowedWidth(0)
     , windowedHeight(0)
     , fontRenderer(nullptr)
@@ -279,7 +279,7 @@ void ScreenView::renderFrame(ScreenModel& model)
         bool issigned = false;
         int ppv = 0;
         glUseProgram(sh->getShaderProgram());
-        float ww, wc, mpix, inverted;
+        float ww, wc, inverted;
         sh->SetValuef("ww", ww = jpeg->GetWW());
         sh->SetValuef("wc", wc = jpeg->GetWC());
         //sh->SetValuef("inverted", 0); inverted = jpeg->isBWinverted());

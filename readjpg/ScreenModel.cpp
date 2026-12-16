@@ -292,7 +292,7 @@ float ScreenModel::getMaxRight() const
 float ScreenModel::getMaxTop() const
 {
     if (storage->getImage() == nullptr) return 0.f;
-    float h = storage->getImage()->get_height() * scale0;
+    float h = storage->getImage()->get_effective_height(stateMatrix.isDimensionSwitched()) * scale0;
     auto mt = (1.f - (h * scale) / windowHeight);
     if (mt < 0.f) return mt;
 
@@ -302,7 +302,7 @@ float ScreenModel::getMaxTop() const
 float ScreenModel::getMaxBottom() const
 {
     if (storage->getImage() == nullptr) return 0.f;
-    float h = storage->getImage()->get_height() * scale0;
+    float h = storage->getImage()->get_effective_height(stateMatrix.isDimensionSwitched()) * scale0;
     auto mt = (h * scale) / windowHeight - 1.f;
     if (mt > 0.f) return mt;
 

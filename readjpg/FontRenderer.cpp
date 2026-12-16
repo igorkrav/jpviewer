@@ -25,9 +25,24 @@ const char* fontFragmentShaderSource = "#version 330 core\n"
 "}\n\0";
 
 
-FontRenderer::FontRenderer(const std::string& fontPath, float size)
-    : fontSize(size)
+FontRenderer::FontRenderer(const std::string& fontPath, int size)
+    : fontPath(fontPath)
+    , fontSize(static_cast<float>(size))
     , fontAscent(0.0f)
+{
+    init();
+}
+
+FontRenderer::FontRenderer(const std::string& fontPath, float size)
+    : fontPath(fontPath)
+    , fontSize(size)
+    , fontAscent(0.0f)
+{
+    init();
+}
+
+
+bool FontRenderer::init()
 {
     compileShaders();
 
@@ -35,7 +50,7 @@ FontRenderer::FontRenderer(const std::string& fontPath, float size)
     std::ifstream fontFile(fontPath, std::ios::binary | std::ios::ate);
     if (!fontFile.is_open()) {
         std::cerr << "FontRenderer Error: Failed to open font file at: " << fontPath << std::endl;
-        return;
+        return false;
     }
     std::streamsize t_size = fontFile.tellg();
     fontFile.seekg(0, std::ios::beg);
@@ -47,7 +62,7 @@ FontRenderer::FontRenderer(const std::string& fontPath, float size)
     stbtt_fontinfo info;
     if (!stbtt_InitFont(&info, fontBuffer.data(), 0)) {
         std::cerr << "FontRenderer Error: Failed to init font structural info structure." << std::endl;
-        return;
+        return false;
     }
 
     int ascent, descent, lineGap;
@@ -90,6 +105,8 @@ FontRenderer::FontRenderer(const std::string& fontPath, float size)
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    return true;
 }
 
 void FontRenderer::compileShaders() {

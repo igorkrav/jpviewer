@@ -62,11 +62,15 @@ public:
     }
     // Image object state
     bool is_error() const noexcept { return isError; }
-    void set_error(bool v) { isError = v; }
+    void set_error(bool v) noexcept { isError = v; }
     int is_loaded()    const noexcept { return is_decoded; } // image RGBA buffer is ready
     int is_texture()   const noexcept { return tx != nullptr; }     // texture is loaded
     int get_width()    const noexcept { return width; }
     int get_height()   const noexcept { return height; }
+    // assuming possible rotation, get effective width and height
+    int get_effective_width(bool isDimensionSwitched)  const noexcept { return isDimensionSwitched ? height : width; }
+    int get_effective_height(bool isDimensionSwitched) const noexcept { return isDimensionSwitched ? width : height; }
+
     int get_depth()    const noexcept { return depth; }
     int get_subsamp()  const noexcept { return subsamp; }
     int get_channels() const noexcept { return channels; }

@@ -31,7 +31,9 @@ public:
 
     static Matrix2 getInitial(int);
 
-    int getTransform();
+    int getTransform() const;
+    static bool isDimensionSwitched(int tr);
+    bool isDimensionSwitched() const;
 
     // Static factory methods for common transformations
     static Matrix2 Identity();

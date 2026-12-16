@@ -30,7 +30,7 @@ Matrix2 Matrix2::getInitial(int tr)
     return Identity();
 }
 
-int Matrix2::getTransform()
+int Matrix2::getTransform() const
 {
     if (*this == Identity())                 return  jpegTr_NONE;         
     if (*this == FlipHorizontal())           return  jpegTr_HFLIP;        
@@ -123,4 +123,24 @@ float Matrix2::Get(int row, int col) const
 void Matrix2::Set(int row, int col, float value)
 {
     m[row * 2 + col] = value;
+}
+
+bool Matrix2::isDimensionSwitched(int tr)
+{
+    switch (tr) {
+    case jpegTr_NONE:  return false;
+    case jpegTr_HFLIP: return false;
+    case jpegTr_ROT180: return false;
+    case jpegTr_VFLIP: return false;
+    case jpegTr_ROT90: return true;
+    case jpegTr_ROT270: return true;
+    case jpegTr_HFLIP_ROT270: return true;
+    case jpegTr_HFLIP_ROT90: return true;
+    }
+    return false;
+}
+
+bool Matrix2::isDimensionSwitched() const
+{
+    return isDimensionSwitched(getTransform());
 }
