@@ -184,6 +184,8 @@ private:
     " 0          - reload image with default setting",
     " =/+        - zoom in",
     " -          - zoom out",
+    " =/+ here   - increase font size",
+    " -   here   - decrease font size",
     " ]          - horizontal flip",
     " \\          - vertical flip",
     " R          - rotate clockwise 90 degrees",

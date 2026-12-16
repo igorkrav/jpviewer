@@ -158,16 +158,25 @@ void ScreenController::handleKey(int key, int scancode, int action, int mods)
 
     case GLFW_KEY_MINUS:
         if (action == GLFW_PRESS || action == GLFW_REPEAT) {
+            if (model.isModeHelp()) {
+                view.decFontSize();
+            }
+            else{
             if (model.zoomOut()) {
                 // View will be updated in the main loop
-            }
+            }    }
         }
         break;
 
     case GLFW_KEY_EQUAL:
         if (action == GLFW_PRESS || action == GLFW_REPEAT) {
-            if (model.zoomIn()) {
-                // View will be updated in the main loop
+            if (model.isModeHelp()) {
+                view.incFontSize();
+            }
+            else {
+                if (model.zoomIn()) {
+                    // View will be updated in the main loop
+                }
             }
         }
         break;

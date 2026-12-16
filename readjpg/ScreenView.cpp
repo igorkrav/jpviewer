@@ -241,6 +241,15 @@ void ScreenView::CheckWndTitle(ScreenModel& model)
     }
 }
 
+void ScreenView::setFontSize(int size)
+{
+    font_size = size;
+    if (fontRenderer) {
+        fontRenderer->setFontSize(static_cast<float>(size));
+        setFontProjection();
+    }
+}
+
 void ScreenView::render(ScreenModel& model)
 {
     setupImage(model);
@@ -426,8 +435,7 @@ void ScreenView::drawHelp(ScreenModel& model)
             "Orientation %-d (Using image metadata)");
 
     int orient = model.getStateMatrix().getTransform();
-    std::string s = stdprintf(fmt,
-        orient);
+    std::string s = stdprintf(fmt, orient);
 
     fontRenderer->DrawText(
         left1,

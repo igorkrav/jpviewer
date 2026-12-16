@@ -18,6 +18,7 @@ constexpr int CACHE_COUNT = 10;
 
 constexpr int XPOS = 100;
 constexpr int YPOS = 100;
+constexpr int DEF_FONT_SIZE = 24;
 
 #ifdef _MSC_VER
 // font defs
@@ -117,5 +118,5 @@ private:
     int ext_filter = 0;
     std::string font = FONT_PATH;
     std::string font_config = "";
-    int font_size;
+    int font_size = 24;
 };

@@ -34,6 +34,18 @@ public:
         }
     }
 
+    // Settings
+    int  getFontSize() const { return font_size; }
+    void setFontSize(int size); // { font_size = size; }
+    void incFontSize() {
+        if (font_size < 100)
+            setFontSize(font_size + 1);
+    }
+    void decFontSize() {
+        if (font_size > 6)
+            setFontSize(font_size - 1);
+    }
+
     // Rendering
     void render(ScreenModel& model);
 

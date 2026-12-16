@@ -45,6 +45,11 @@ public:
         glDeleteProgram(shaderProgram);
     }
 
+    void setFontSize(float size) {
+        fontSize = size;
+        init(); // Reinitialize the font renderer with the new size
+    }
+
     // Assigns an Orthographic matrix updating global projection logic
     void SetProjection(int windowWidth, int windowHeight) {
         glUseProgram(shaderProgram);

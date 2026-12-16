@@ -52,6 +52,7 @@ int RjConfig::read_config()
         cache_count = config["window"]["cache_count"].value_or(cache_count);
         ext_filter = config["window"]["ext_filter"].value_or(ext_filter);
         font_size = config["window"]["font_size"].value_or(font_size);
+        if (font_size < 8) font_size = DEF_FONT_SIZE;
 
         // check does file exists
         fs::path fontPath (font);
@@ -127,6 +128,13 @@ std::filesystem::path RjConfig::findConfigFilePath(const char* appName)
     catch (...) {
         configDir = fs::path(".");
     }
+    localConfig = configDir / "config.toml";
+
+    if (fs::exists(localConfig)) {
+        std::cout << "Using local config file: " << localConfig << std::endl;
+        return localConfig;
+    }
+
     return configDir / "config.toml";
 }
 

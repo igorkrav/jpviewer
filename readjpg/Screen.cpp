@@ -97,6 +97,7 @@ void Screen::run()
         fullscreen,
         font.c_str(),
         config->getFontSize());
+
     controller = std::make_unique<ScreenController>(*model, *view);
 
     // Setup input callbacks
@@ -131,7 +132,7 @@ void Screen::run()
         view->getFont(),
         model->getCacheCount(),
         model->getExtFilter(),
-        config->getFontSize());
+        view->getFontSize() > 0 ? view->getFontSize() : 24);
     cfg.saveConfig();
 }
 
